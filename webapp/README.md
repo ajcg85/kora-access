@@ -1,0 +1,35 @@
+# Kora, la app
+
+Control de acceso por QR para fraccionamientos y condominios. Una sola entrada (`/`) lleva a cada quien a su panel:
+
+| Ruta | Para quién |
+|---|---|
+| `/residente` | Una cuenta por casa. Crea pases y los manda por WhatsApp |
+| `/seguridad` | La caseta. Escanea, funciona sin internet |
+| `/admin` | La administración. Casas, historial, guardias, resumen |
+| `/p/…` | Lo que abre la visita. Sin cuenta |
+| `/activar#…` | Enlace de un solo uso para crear contraseña |
+
+## Reglas que no se rompen
+- **Sencillez primero.** Pase nuevo en menos de 30 segundos, frecuente en 2 toques, un botón grande en la caseta.
+- **Diseño:** la base de Kordanza. Onest solo en títulos y cifras, letra del sistema en el resto, tarjetas de 24 px, vidrio (Liquid Glass) solo en barras que flotan. Nada que se toque mide menos de 44 px. Claro y oscuro.
+- **La caseta trabaja sin internet.** Verifica la firma del QR en el dispositivo y guarda los registros hasta que vuelve la conexión.
+- **Cada fraccionamiento ve solo lo suyo.** Lo garantiza la base (RLS), no la pantalla.
+- La llave del navegador es la *publicable*. La `service_role` nunca se sube ni se usa fuera de la función `kora`.
+- Cambios de base: agrega un archivo en `supabase/migrations`, nunca edites los anteriores.
+- Los datos personales se borran a los 90 días.
+
+## Trabajar
+```
+npm ci
+npm run test:todo   # reglas, permisos y todos los paneles como persona real. Usa una base temporal, nunca la de verdad
+npm run dev         # necesita .env.local, ver .env.example
+```
+Las capturas quedan en `test/e2e/salida`. Nada se publica si `test:todo` marca una falla. Necesita Postgres 16, ffmpeg y Playwright.
+
+## Alta de un fraccionamiento
+En el editor SQL de Supabase:
+```sql
+select codigo from private.nuevo_fraccionamiento('Nombre', 'usuario-admin');
+```
+El administrador entra a `/activar#codigo` (vence en 7 días) y crea su contraseña.

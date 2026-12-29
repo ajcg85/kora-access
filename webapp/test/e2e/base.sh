@@ -1,0 +1,11 @@
+#!/bin/bash
+# Postgres temporal con las migraciones. Nunca toca la base real.
+set -e
+cd "$(dirname "$0")/../.."
+P=/var/tmp/kora-pg; B=/usr/lib/postgresql/16/bin
+[ -d $P ] && su postgres -s /bin/bash -c "$B/pg_ctl -D $P/d stop -m immediate" >/dev/null 2>&1 || true
+rm -rf $P; mkdir -p $P; chown postgres $P
+su postgres -s /bin/bash -c "$B/initdb -D $P/d -A trust >/dev/null && $B/pg_ctl -D $P/d -o '-k $P -p 5545 -c listen_addresses=' -l $P/log -w start >/dev/null"
+Q="psql -h $P -p 5545 -U postgres -v ON_ERROR_STOP=1 -q"
+$Q -f supabase/tests/stub.sql; $Q -f supabase/migrations/01_base.sql; $Q -f supabase/migrations/02_funciones.sql
+$Q -At -f supabase/tests/aislamiento.sql | tail -1
