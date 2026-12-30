@@ -15,22 +15,22 @@ export default function Turno({ datos, red }) {
   return <main className="gate"><div className="arriba"><Brand chica /><span className={red ? "pill ok" : "pill aviso"}>{red ? "Con internet" : "Sin internet"}</span></div>
     <div className="medio"><div><p className="hint">{datos.fracc.nombre}</p><h1>¿Quién inicia turno?</h1></div>
       {guardias.length ? <div className="gente">{guardias.map((g) => <button key={g.id} onClick={() => setQuien(g)}><span className="ico"><Icon n="persona" /></span>{g.nombre}</button>)}</div> : <p className="note aviso">Todavía no hay guardias. La administración los agrega en su panel, en Caseta.</p>}</div>
-    <div className="stack junto">{relevo && <button className="btn" onClick={() => setQuien(relevo)}>No llegó el relevo</button>}<button className="link" style={{ justifySelf: "center" }} onClick={() => setFuera(true)}>Desconectar este dispositivo</button></div>
+    <div className="stack junto">{relevo && <button className="btn" onClick={() => setQuien(relevo)}>No llegó el relevo</button>}<button className="link" style={{ justifySelf: "center" }} onClick={() => setFuera(true)}>Desconectar este dispositivo</button><a className="link" style={{ justifySelf: "center" }} href="/privacidad">Aviso de privacidad</a></div>
     {fuera && <Sheet title="Desconectar" onClose={() => { setFuera(false); setSeguro(false); }}><div className="stack"><p>Para volver a usar la caseta aquí hará falta el usuario y la contraseña.</p><button className="btn solid-danger" disabled={seguro} onClick={() => { setSeguro(true); desconecta(); }}>Desconectar</button></div></Sheet>}
   </main>;
 }
 
 function Pin({ quien, onOk, atras }) {
   const [pin, setPin] = useState(""), [msg, setMsg] = useState(""), [revisa, setRevisa] = useState(false), actual = useRef("");
-  const espera = () => { try { return Math.max(0, Math.ceil(((+localStorage.getItem("kora-pin-espera") || 0) - Date.now()) / 1000)); } catch { return 0; } };
+  const espera = () => { try { return Math.max(0, Math.ceil(((+localStorage.getItem("kora-pin-espera-" + quien.id) || 0) - Date.now()) / 1000)); } catch { return 0; } };
   const toca = async (n) => {
     if (revisa) return; const s = espera(); if (s) return setMsg(`Demasiados intentos. Espera ${s} segundos.`);
     const v = n === "x" ? actual.current.slice(0, -1) : (actual.current + n).slice(0, 4); actual.current = v; setPin(v); setMsg("");
     if (v.length < 4) return;
     setRevisa(true); const bien = (await pinHash(v, quien.id)) === quien.pin_hash; setRevisa(false); actual.current = ""; setPin("");
-    const k = "kora-pin-fallas", f = (+localStorage.getItem(k) || 0) + 1;
+    const k = "kora-pin-fallas-" + quien.id, f = (+localStorage.getItem(k) || 0) + 1;
     if (bien) { localStorage.removeItem(k); return onOk(); }
-    localStorage.setItem(k, f); if (f % 5 === 0) localStorage.setItem("kora-pin-espera", Date.now() + 60000);
+    localStorage.setItem(k, f); if (f % 5 === 0) localStorage.setItem("kora-pin-espera-" + quien.id, Date.now() + 60000);
     setMsg(f % 5 === 0 ? "Demasiados intentos. Espera 60 segundos." : "PIN incorrecto. Intenta de nuevo.");
   };
   useEffect(() => { const f = (e) => { if (/^\d$/.test(e.key)) toca(e.key); if (e.key === "Backspace") toca("x"); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); });

@@ -21,7 +21,7 @@ export default function NuevoPase({ tipo, base, casa, zona, onClose, onListo }) 
     if (tipo === "personal") return { desde: ahora, hasta: enZona(masDias(hoy.ymd, 6), 1439, zona), dias: f.dias, h_ini: aMin(f.ini), h_fin: aMin(f.fin) };
     if (!d) return null;
     if (dura === "horas") return { desde: ahora, hasta: new Date(+ahora + 4 * 3600e3) };
-    if (dura === "elegir") { const a = aMin(f.ini), b = aMin(f.fin); return { desde: enZona(d, a, zona), hasta: enZona(b <= a ? masDias(d, 1) : d, b, zona) }; }
+    if (dura === "elegir") { const a = aMin(f.ini), b = aMin(f.fin); return { desde: new Date(Math.max(enZona(d, a, zona), f.cuando === "hoy" ? ahora : 0)), hasta: enZona(b <= a ? masDias(d, 1) : d, b, zona) }; }
     return { desde: f.cuando === "hoy" ? ahora : enZona(d, 0, zona), hasta: enZona(dura === "dos" ? masDias(d, 1) : d, 1439, zona) };
   }, [f.cuando, f.fecha, f.ini, f.fin, f.dias, dura, tipo, zona, hoy]);
   const mal = !tiempo || Number.isNaN(+tiempo.hasta) ? "Elige el día." : tipo === "personal" ? (!f.dias.length ? "Elige al menos un día." : tiempo.h_ini >= tiempo.h_fin ? "La hora de salida debe ser después de la de entrada." : "") : +tiempo.hasta <= Date.now() ? "Ese horario ya pasó." : "";
@@ -39,6 +39,7 @@ export default function NuevoPase({ tipo, base, casa, zona, onClose, onListo }) 
       {tipo === "proveedor" && <label>Empresa<input required maxLength={60} value={f.empresa} onChange={pon("empresa")} autoComplete="off" autoCapitalize="words" placeholder="Gas del Valle" /></label>}
       {tipo !== "personal" && <><label className="switch">Llega en auto<input type="checkbox" role="switch" checked={f.auto} onChange={pon("auto")} /></label>
       {f.auto && <label>Placas<input value={f.placas} onChange={pon("placas")} maxLength={10} autoCapitalize="characters" autoComplete="off" autoCorrect="off" placeholder="ABC123D" /></label>}</>}
+      {tipo !== "personal" && !base && <label className="switch">Guardar para la próxima<input type="checkbox" role="switch" checked={f.guardar} onChange={pon("guardar")} /></label>}
     </div>
     <div className="card stack">
       {tipo === "personal" ? <><fieldset><legend>¿Qué días viene?</legend><div className="dias">{[[1, "L", "lunes"], [2, "M", "martes"], [3, "M", "miércoles"], [4, "J", "jueves"], [5, "V", "viernes"], [6, "S", "sábado"], [0, "D", "domingo"]].map(([n, l, t]) => <label key={n}><input type="checkbox" aria-label={t} checked={f.dias.includes(n)} onChange={() => pon("dias")(f.dias.includes(n) ? f.dias.filter((x) => x !== n) : [...f.dias, n].sort())} /><span aria-hidden="true">{l}</span></label>)}</div></fieldset>
@@ -47,10 +48,8 @@ export default function NuevoPase({ tipo, base, casa, zona, onClose, onListo }) 
         {f.cuando === "otro" && <label>Fecha<input type="date" required min={hoy.ymd} max={masDias(hoy.ymd, 29)} value={f.fecha} onChange={pon("fecha")} /></label>}
         <Seg nombre="dura" titulo="¿Cuánto tiempo puede entrar?" v={dura} set={pon("dura")} op={horas} />
         {dura === "elegir" && <div className="two"><label>Desde<input type="time" required value={f.ini} onChange={pon("ini")} /></label><label>Hasta<input type="time" required value={f.fin} onChange={pon("fin")} /></label></div>}</>}
-      <p className="note" aria-live="polite">{mal || <><b>Podrá entrar</b> {vigencia({ ...tiempo, dias: tipo === "personal" ? f.dias : null }, zona)}.</>}</p>
-      {tipo !== "personal" && !base && <label className="switch">Guardar para la próxima<input type="checkbox" role="switch" checked={f.guardar} onChange={pon("guardar")} /></label>}
     </div>
-    {error && <p className="note bad" role="alert">{mayus(error)}</p>}
-    <button className="btn primary" disabled={ocupado}>{ocupado ? "Creando…" : "Crear pase"}</button>
+    <div className="pie"><p className={error ? "note bad" : "note"} role={error ? "alert" : undefined} aria-live="polite">{error ? mayus(error) : mal || <><b>Podrá entrar</b> {vigencia({ ...tiempo, dias: tipo === "personal" ? f.dias : null }, zona)}.</>}</p>
+      <button className="btn primary" disabled={ocupado}>{ocupado ? "Creando…" : "Crear pase"}</button></div>
   </form></Sheet>;
 }

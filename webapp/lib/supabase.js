@@ -11,8 +11,9 @@ const TEXTOS = {
   invitacion_vencida: "Este enlace ya se usó o venció. Pide uno nuevo a tu administración.",
   KA001: "Tu administración pausó la creación de pases. Los que ya enviaste siguen funcionando.",
   KA002: "Llegaste al límite de pases de hoy. Intenta mañana.",
-  KA003: "Revisa los datos: falta algo o el horario no es válido.",
+  KA003: "Revisa los datos: falta algo o no es válido.",
   KA004: "Ya no tienes acceso a esta sección.",
+  23505: "Ya existe una con ese nombre.",
   KA005: "Ya existe una casa con ese nombre.",
 };
 export const errorText = (e) => TEXTOS[e?.code] || "No se pudo completar. Revisa tu conexión e intenta de nuevo.";

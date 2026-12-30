@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import http from "node:http";
 import { enZona, partes, vigencia, lineas, listaDias, masDias, horaMin } from "../lib/tiempo.js";
-import { leer, revisar } from "../lib/pase.js"; import { leerLista, csv } from "../lib/lista.js"; import { fuerte, pinFacil, pinHash } from "../lib/clave.js";
+import { leer, revisar } from "../lib/pase.js"; import { celularMal, leerLista, csv } from "../lib/lista.js"; import { fuerte, pinFacil, pinHash } from "../lib/clave.js";
 import { handler, fuerte as fuerteSrv } from "../supabase/functions/kora/index.ts";
 const Z = "America/Mexico_City", F = "0f1e2d3c-0000-4000-8000-000000000000", ID = "11111111-2222-4333-8444-555555555555";
 
@@ -45,9 +45,11 @@ test("personal: solo sus dias y horas", async () => {
 test("lista de Excel", () => {
   const f = leerLista("Casa\tResidente\tCelular\nCasa 1\tAna\t+52 55 1234 5678\nCasa 2\t\t\n\nCasa 3\tLuis\t123");
   assert.deepEqual(f.map((x) => [x.nombre, x.telefono, x.mal]), [["Casa 1", "5512345678", null], ["Casa 2", "", null], ["Casa 3", "123", "celular incompleto"]]);
+  assert.deepEqual(leerLista("casa 1,Ana,\nCasa 2,Eva,\nCASA 2,Leo,", ["Casa 1"]).map((x) => x.mal), ["ya existe", null, "ya existe"]);
+  assert.ok(celularMal("55123") && !celularMal("") && !celularMal("+52 55 1234 5678") && !celularMal("55-1234-5678"));
   assert.equal(leerLista("Casa 1,Ana,5512345678").length, 1); assert.ok(csv([["=1+1"]]).includes(`"'=1+1"`));
 });
 test("claves y PIN", async () => {
   for (const p of ["abcdefg1", "abc1", "Abcdefghi1", "abcdefghi1"]) for (const r of ["residente", "admin"]) assert.equal(fuerte(p, r), fuerteSrv(p, r), p + r);
-  assert.ok(pinFacil("1234") && pinFacil("0000") && !pinFacil("4071")); assert.notEqual(await pinHash("4071", "a"), await pinHash("4071", "b")); assert.match(await pinHash("4071", "a"), /^[0-9a-f]{64}$/);
+  for (const x of ["1234", "0000", "1212", "1122", "2580", "1990", "2024"]) assert.ok(pinFacil(x), x); for (const x of ["4071", "8263", "9517", "5719"]) assert.ok(!pinFacil(x), x); assert.notEqual(await pinHash("4071", "a"), await pinHash("4071", "b")); assert.match(await pinHash("4071", "a"), /^[0-9a-f]{64}$/);
 });

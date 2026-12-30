@@ -33,6 +33,6 @@ http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end"
         else if (q.method === "PATCH") { const s = Object.keys(j).map((k) => `${id(k)}=$${v.push(j[k])}`); await c.query(`update public.${id(t)} set ${s}${W}`, v); }
         else { const k = Object.keys(j); await c.query(`insert into public.${id(t)}(${k.map(id)}) values(${k.map((_, i) => "$" + (i + 1))})`, k.map((x) => j[x])); } }
       await c.query("commit"); send(200, out);
-    } catch (e) { await c.query("rollback"); if (!String(e.code).startsWith("KA")) console.log("API", q.method, q.url.slice(0, 120), e.code, e.message); send(400, { code: e.code, message: e.message }); } finally { c.release(); }
+    } catch (e) { await c.query("rollback"); if (!String(e.code).startsWith("KA") && e.code !== "23505") console.log("API", q.method, q.url.slice(0, 120), e.code, e.message); send(400, { code: e.code, message: e.message }); } finally { c.release(); }
   } catch (e) { console.log("API?", e.message); send(500, { message: e.message }); }
 }); }).listen(PORT);

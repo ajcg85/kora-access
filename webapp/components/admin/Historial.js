@@ -13,7 +13,7 @@ export default function Historial({ fracc }) {
   const arma = useCallback((t) => {
     let q = t.select("id,ocurrio_at,resultado,motivo,metodo,tipo,nombre,empresa,placas,guardia,casas(nombre)").eq("fracc_id", fracc.id).order("ocurrio_at", { ascending: false }).order("id");
     if (f.que) q = q.eq("resultado", f.que); if (f.desde) q = q.gte("ocurrio_at", enZona(f.desde, 0, z).toISOString()); if (f.hasta) q = q.lt("ocurrio_at", enZona(masDias(f.hasta, 1), 0, z).toISOString());
-    const t2 = f.q.replace(/[^\p{L}\p{N} -]/gu, "").trim(); if (t2) q = q.or(["nombre", "empresa", "placas", "guardia"].map((c) => `${c}.ilike.*${t2}*`).join(","));
+    const t2 = f.q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/-/g, " ").replace(/[^a-z0-9 ]/g, "").replace(/ +/g, " ").trim(); if (t2) q = q.or(`busca.ilike.*${t2}*,placas.ilike.*${t2.replace(/ /g, "")}*`);
     return q;
   }, [fracc.id, f, z]);
   const pide = useCallback(async (n) => { const { data, error: e } = await arma(supabase.from("accesos")).range(n, n + PAG); if (e) throw e; setMas(data.length > PAG); return data.slice(0, PAG); }, [arma]);
