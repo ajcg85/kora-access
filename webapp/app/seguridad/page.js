@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { abre, ahora, cerrarTurno, entradas, lectura, registra, sincroniza, suscribe, vacia } from "../../lib/caseta";
+import { abre, ahora, cerrarTurno, corrige, entradas, lectura, registra, sincroniza, suscribe, vacia } from "../../lib/caseta";
 import { revisar, leer, MOTIVOS, TIPO } from "../../lib/pase";
 import { dia, hora, vigencia } from "../../lib/tiempo";
 import Turno from "../../components/caseta/Turno";
@@ -9,7 +9,7 @@ import Icon from "../../components/Icon";
 import Sheet from "../../components/Sheet";
 import { Seg } from "../../components/NuevoPase";
 
-const TOLERA = 30 * 60000, AVISA = 10 * 60000;
+const TOLERA = 30 * 60000, AVISA = 10 * 60000, REPITE = 2 * 60000, CIERRA = 15000;
 export default function Seguridad() {
   const e = useSyncExternalStore(suscribe, lectura, vacia), [vista, setVista] = useState(null), [caso, setCaso] = useState(null), [, late] = useState(0);
   const vistaRef = useRef(null); vistaRef.current = vista || caso;
@@ -37,7 +37,9 @@ export default function Seguridad() {
     const previa = p && entradas(d.accesos).find((a) => a.pase_id === p.id);
     if (r.motivo) { const x = d.accesos.find((a) => a.resultado === "rechazado" && a.motivo === r.motivo && (a.pase_id || null) === (p?.id || null) && ahora() - Date.parse(a.ocurrio_at) < 60000);
       if (!x) registra({ resultado: "rechazado", motivo: r.motivo, metodo, pase_id: p?.id || null, tipo: p?.tipo, nombre: p?.nombre, empresa: p?.empresa, placas: p?.placas, casa: p?.casa }); }
-    setCaso({ ...r, previa, metodo, tel: p && d.casas.find((c) => c.nombre === p.casa) }); setVista(null);
+    // Verde: la entrada se guarda sola. Leer el mismo pase dos veces seguidas cuenta una vez.
+    const ya = !r.motivo && previa && ahora() - Date.parse(previa.ocurrio_at) < REPITE, reg = r.motivo ? null : ya ? previa : registra({ resultado: "entrada", motivo: null, metodo, pase_id: p.id, tipo: p.tipo, nombre: p.nombre, empresa: p.empresa, placas: p.placas, casa: p.casa });
+    setCaso({ ...r, previa: ya ? null : previa, reg, tel: p && d.casas.find((c) => c.nombre === p.casa) }); setVista(null);
   };
   const folio = async (f) => {
     const t = f.toUpperCase().replace(/[^A-Z0-9]/g, ""), busca = () => lectura().datos.pases.find((p) => p.folio === t);
@@ -65,18 +67,22 @@ export default function Seguridad() {
 }
 
 function Resultado({ caso, z, onFin, onOtro }) {
-  const { pase: p, motivo, previa, metodo, tel } = caso, [placas, setPlacas] = useState(p?.placas || ""), [conPlacas, setConPlacas] = useState(!!p?.placas), hecho = useRef(false), foco = useRef(null);
+  const { pase: p, motivo, previa, reg, tel } = caso, [placas, setPlacas] = useState(reg?.placas || p?.placas || ""), [conPlacas, setConPlacas] = useState(!!p?.placas), [toco, setToco] = useState(false), foco = useRef(null), fin = useRef(onFin);
+  const sale = () => { const x = placas.toUpperCase().replace(/[^A-Z0-9]/g, "") || null; if (reg && x !== (reg.placas || null)) corrige(reg.id, { placas: x }); onFin(); };
+  fin.current = sale;
   useEffect(() => { foco.current?.focus(); }, []);
-  const anota = (resultado) => { if (hecho.current) return; hecho.current = true; registra({ resultado, motivo: resultado === "rechazado" ? "guardia" : null, metodo, pase_id: p.id, tipo: p.tipo, nombre: p.nombre, empresa: p.empresa, placas: placas.toUpperCase().replace(/[^A-Z0-9]/g, "") || null, casa: p.casa }); onFin(); };
+  // Si todo esta bien, la pantalla se quita sola. Si hay algo que confirmar o esta escribiendo, espera.
+  useEffect(() => { if (motivo || previa || toco) return; const t = setTimeout(() => fin.current(), CIERRA); return () => clearTimeout(t); }, [motivo, previa, toco]);
   return <div className={motivo ? "fallo no" : "fallo si"} role="alertdialog" aria-label={motivo ? "No puede pasar" : "Puede pasar"}>
     <div className="dice"><Icon n={motivo ? "close" : "check"} /><h1 tabIndex={-1} ref={foco} style={{ outline: 0 }}>{motivo ? "No puede pasar" : "Puede pasar"}</h1>
       {motivo && <p>{MOTIVOS[motivo][0]}.</p>}
       {p && <><p className="quien">{p.nombre}</p><p className="casa">{p.casa}</p><p>{TIPO[p.tipo]}{p.empresa ? `, ${p.empresa}` : ""}</p>{motivo && motivo !== "cancelado" && <p style={{ opacity: .9 }}>Pase para {vigencia({ ...p, dias: p.dias || null }, z, ahora())}</p>}</>}
       {!motivo && previa && <p className="ojo">Ya entró {dia(previa.ocurrio_at, z, ahora())} a las {hora(previa.ocurrio_at, z)}. Confirma que sea la misma persona.</p>}
-      {!motivo && conPlacas && <label>Placas<input value={placas} onChange={(e) => setPlacas(e.target.value)} maxLength={10} autoComplete="off" autoCorrect="off" autoCapitalize="characters" /></label>}
+      {!motivo && conPlacas && <label>Placas<input value={placas} onFocus={() => setToco(true)} onChange={(e) => setPlacas(e.target.value)} maxLength={10} autoComplete="off" autoCorrect="off" autoCapitalize="characters" /></label>}
+      {!motivo && <p role="status">Entrada registrada</p>}
     </div>
     <div className="btns">{motivo ? <>{tel?.telefono && <a className="btn" href={"tel:+52" + tel.telefono}><Icon n="tel" />Llamar a {tel.nombre}</a>}<button className="btn primary" onClick={onOtro}>Escanear otro</button><button className="btn" onClick={onFin}>Terminar</button></>
-      : <><button className="btn primary" onClick={() => anota("entrada")}>Registrar entrada</button><div className="two">{!conPlacas && <button className="btn" onClick={() => setConPlacas(true)}>Anotar placas</button>}<button className="btn" style={conPlacas ? { gridColumn: "1/-1" } : undefined} onClick={() => anota("rechazado")}>No dejar pasar</button></div></>}</div>
+      : <><button className="btn primary" onClick={sale}>Listo</button><div className="two">{!conPlacas && <button className="btn" onClick={() => { setToco(true); setConPlacas(true); }}>Anotar placas</button>}<button className="btn" style={conPlacas ? { gridColumn: "1/-1" } : undefined} onClick={() => { corrige(reg.id, { resultado: "rechazado", motivo: "guardia" }); onFin(); }}>No dejar pasar</button></div></>}</div>
   </div>;
 }
 

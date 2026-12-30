@@ -29,13 +29,13 @@ async function sincronizaYa() {
   else if (cola.accesos.length || cola.turnos.length) {
     const a = cola.accesos.slice(0, 200);
     await rpc("caseta_sube", { p_turnos: cola.turnos, p_accesos: a });
-    const q = lee("cola", { accesos: [], turnos: [] }), ids = new Set(a.map((x) => x.id)), ts = new Set(cola.turnos.map((x) => JSON.stringify(x)));
-    pon("cola", { ...q, accesos: q.accesos.filter((x) => !ids.has(x.id)), turnos: q.turnos.filter((x) => !ts.has(JSON.stringify(x))) });
+    const q = lee("cola", { accesos: [], turnos: [] }), ids = new Set(a.map((x) => JSON.stringify(x))), ts = new Set(cola.turnos.map((x) => JSON.stringify(x)));
+    pon("cola", { ...q, accesos: q.accesos.filter((x) => !ids.has(JSON.stringify(x))), turnos: q.turnos.filter((x) => !ts.has(JSON.stringify(x))) });
   }
   const t0 = Date.now(), d = await rpc("caseta_datos"), viaje = Date.now() - t0, off = Date.parse(d.ahora) - (t0 + viaje / 2);
   // lo que aun no sube sigue a la vista
-  const falta = lee("cola", { accesos: [] }).accesos.filter((x) => !d.accesos.some((y) => y.id === x.id));
-  datos = { ...d, accesos: [...falta, ...d.accesos], desfase: Math.abs(off) > 20000 ? off : 0, sync: Date.now() };
+  const falta = lee("cola", { accesos: [] }).accesos, ids = new Set(falta.map((x) => x.id));
+  datos = { ...d, accesos: [...falta, ...d.accesos.filter((x) => !ids.has(x.id))], desfase: Math.abs(off) > 20000 ? off : 0, sync: Date.now() };
   pon("caseta", datos);
 }
 export function sincroniza() {
@@ -60,6 +60,12 @@ export function registra(x) {
   const t = lee("turno", null), a = { id: crypto.randomUUID(), turno_id: t?.id, caseta_id: t?.caseta_id, guardia: t?.guardia, ocurrio_at: new Date(ahora()).toISOString(), ...x };
   encola("accesos", a); datos = { ...datos, accesos: [a, ...datos.accesos].slice(0, 400) }; pon("caseta", datos); avisa(); sincroniza();
   return a;
+}
+// La entrada ya quedo guardada; esto la cambia, este en el dispositivo o ya enviada.
+export function corrige(id, cambios) {
+  const q = lee("cola", { accesos: [], turnos: [] }), antes = q.accesos.find((x) => x.id === id) || datos.accesos.find((x) => x.id === id); if (!antes) return;
+  const a = { ...antes, ...cambios }; pon("cola", { ...q, fracc: datos.fracc.id, accesos: [...q.accesos.filter((x) => x.id !== id), a] });
+  datos = { ...datos, accesos: datos.accesos.map((x) => (x.id === id ? a : x)) }; pon("caseta", datos); avisa(); sincroniza();
 }
 // Quien entro con ese pase y no ha salido, o su ultima entrada.
 export const entradas = (accesos) => accesos.filter((a) => a.resultado === "entrada").map((a) => ({ ...a, salio: accesos.some((s) => s.resultado === "salida" && s.motivo === a.id) }));
