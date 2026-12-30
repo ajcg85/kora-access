@@ -23,14 +23,14 @@ export async function boleto(p, { fracc, casa, zona }) {
   const q = qrcode(0, "M"); q.addData(p.codigo, "Alphanumeric"); q.make(); const n = q.getModuleCount(), m = Math.floor(776 / n), t = m * n, ox = Math.round((W - t) / 2), oy = 172 + Math.round((776 - t) / 2), ojo = (x, y) => (x < 7 && (y < 7 || y >= n - 7)) || (x >= n - 7 && y < 7);
   g.fillStyle = negro; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x) && !ojo(x, y)) g.fillRect(ox + x * m, oy + y * m, m, m);
   for (const [x, y] of [[0, 0], [n - 7, 0], [0, n - 7]]) { caja(ox + x * m, oy + y * m, 7 * m, 7 * m, 2 * m, negro); caja(ox + (x + 1) * m, oy + (y + 1) * m, 5 * m, 5 * m, 1.3 * m, "#fff"); caja(ox + (x + 2) * m, oy + (y + 2) * m, 3 * m, 3 * m, .9 * m, negro); }
-  const marca = (x, y, alto) => { g.save(); g.translate(x, y); g.scale(alto / 450, alto / 450); g.fillStyle = "#A8927E"; g.fill(new Path2D(CASA)); g.fillStyle = "#C08A4E"; g.fill(new Path2D(PUERTA), "evenodd"); g.restore(); };
-  const lg = 9 * m; caja(W / 2 - lg / 2, oy + t / 2 - lg / 2, lg, lg, 2.2 * m, "#fff"); marca(W / 2 - 3 * m * 1.05, oy + t / 2 - 3 * m, 6 * m);
+  const marca = (x, y, alto) => { g.save(); g.translate(x, y); g.scale(alto / 53, alto / 53); g.translate(-8, -6); g.fillStyle = "#1B5E4A"; g.fill(new Path2D(CASA)); g.fillStyle = "#C08A4E"; g.fill(new Path2D(PUERTA), "evenodd"); g.restore(); };
+  const lg = 9 * m; caja(W / 2 - lg / 2, oy + t / 2 - lg / 2, lg, lg, 2.2 * m, "#fff"); marca(W / 2 - 3 * m * .906, oy + t / 2 - 3 * m, 6 * m);
   // Corte del boleto
   const corte = 978; g.strokeStyle = "#CBD2C8"; g.lineWidth = 5; g.setLineDash([16, 13]); g.beginPath(); g.moveTo(104, corte); g.lineTo(W - 104, corte); g.stroke(); g.setLineDash([]);
   for (const x of [44, W - 44]) { g.save(); g.beginPath(); g.rect(44, 0, W - 88, H); g.clip(); g.fillStyle = fondo; g.beginPath(); g.arc(x, corte, 32, 0, 7); g.fill(); g.restore(); }
   // Quien, a donde y cuando
   const [a, b] = lineas(p, zona), max = W - 192; di(p.nombre, 96, 1074, max, 700, 76, TINTA); di(p.empresa ? `${p.empresa} · ${casa}` : casa, 96, 1130, max, 500, 40, SUAVE); di(a, 96, 1204, max, 600, 42, TINTA); di(b, 96, 1258, max, 600, 42, fuerte);
-  di(`Muéstralo en la caseta · ${p.folio}`, 96, 1354, 640, 500, 31, SUAVE); di("kora", W - 96, 1354, 200, 800, 42, TINTA, "right"); marca(W - 96 - 142, 1315, 44);
+  di(`Muéstralo en la caseta · ${p.folio}`, 96, 1354, 640, 500, 31, SUAVE); di("kora", W - 96, 1354, 200, 800, 42, TINTA, "right"); marca(W - 96 - 138, 1313, 46);
   return new Promise((ok, no) => c.toBlob((x) => (x ? ok(new File([x], `pase-${p.nombre.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").trim().replace(/ +/g, "-").toLowerCase() || p.folio}.png`, { type: "image/png" })) : no(new Error("imagen"))), "image/png"));
 }
 
