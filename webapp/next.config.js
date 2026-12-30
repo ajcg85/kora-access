@@ -5,12 +5,11 @@ const csp = ["default-src 'self'", `script-src 'self' 'unsafe-inline' 'wasm-unsa
 
 export default {
   poweredByHeader: false,
-  async rewrites() { return [{ source: "/p/:enlace", destination: "/p" }]; },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: csp },
       { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Referrer-Policy", value: "no-referrer" }, // los enlaces de pase y de activacion no se filtran a otros sitios
+      { key: "Referrer-Policy", value: "no-referrer" }, // los enlaces de activacion no se filtran a otros sitios
       { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" }, // quitar al lanzar, solo en la portada
     ] }, { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] }];

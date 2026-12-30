@@ -84,7 +84,7 @@ select pg_temp.igual((select count(*) from public.pases where cancelado_at is nu
 select pg_temp.falla(format('select public.guardar_casa(%L, null, '' casa 2 '', '''', null)', pg_temp.id('fA')), 'KA005');
 -- Visita sin cuenta
 reset role; set local role anon; select set_config('request.jwt.claims', '{}', true);
-select pg_temp.igual((public.ver_pase((select j ->> 'enlace' from hecho)) ->> 'cancelado'), 'true', 'la visita ve su pase cancelado');
+select pg_temp.falla('select public.ver_pase(''x'')', '42501');
 select pg_temp.falla('select * from public.pases', '42501'); select pg_temp.falla('select public.mi_sesion()', '42501');
 -- 90 dias
 reset role; update public.accesos set ocurrio_at = now() - interval '91 days'; update public.pases set hasta = now() - interval '91 days', desde = now() - interval '92 days'; select private.limpiar();

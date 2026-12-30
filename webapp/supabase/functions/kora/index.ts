@@ -1,9 +1,13 @@
 // Lo unico que necesita la llave maestra: firmar pases y crear cuentas. Todo lo demas pasa por RLS.
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json" } });
-const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const hex = (s) => Uint8Array.from(s.replace(/-/g, "").match(/../g), (x) => parseInt(x, 16));
-const min = (d) => Math.floor(Date.parse(d) / 60000);
+const min = (d) => Math.floor(Date.parse(d) / 60000), BASE = Date.UTC(2026, 0, 1) / 60000;
+// Base 45: un QR la guarda mas apretada, con menos cuadros. El formato esta descrito en lib/pase.js
+const A45 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+const a45 = (b) => { let o = ""; for (let i = 0; i < b.length; i += 2) { const dos = i + 1 < b.length; let n = dos ? b[i] * 256 + b[i + 1] : b[i]; for (let k = dos ? 3 : 2; k--; n = Math.floor(n / 45)) o += A45[n % 45]; } return o; };
+const num = (n, k) => { const o = []; while (k--) { o.unshift(n % 256); n = Math.floor(n / 256); } return o; };
+const texto = (t) => { const b = new TextEncoder().encode(t || ""); return [b.length, ...b]; };
 const EC = { name: "ECDSA", namedCurve: "P-256" };
 const TIPOS = ["visita", "proveedor", "personal"];
 export const fuerte = (p, rol) => typeof p === "string" && p.length <= 72 && /[A-Za-z]/.test(p) && /[0-9]/.test(p) && (rol === "residente" ? p.length >= 8 : p.length >= 10 && /[A-Z]/.test(p) && /[a-z]/.test(p));
@@ -38,12 +42,11 @@ export async function handler(req, env) {
           const [pub, priv] = await Promise.all([crypto.subtle.exportKey("jwk", k.publicKey), crypto.subtle.exportKey("jwk", k.privateKey)]);
           jwk = await srv("srv_guarda_clave", { p_fracc: x.fracc_id, p_publica: pub, p_privada: priv });
         }
-        const datos = [b64(hex(x.id)), x.fracc_id.slice(0, 8), TIPOS.indexOf(x.tipo), x.nombre, x.casa, min(x.desde), min(x.hasta), x.empresa || 0, x.placas || 0];
-        if (x.dias) datos.push(x.dias.join(""), x.h_ini, x.h_fin);
-        const cuerpo = b64(new TextEncoder().encode(JSON.stringify(datos)));
+        const d = min(x.desde), cuerpo = Uint8Array.from([TIPOS.indexOf(x.tipo), ...hex(x.fracc_id).subarray(0, 4), ...hex(x.id), ...num(d - BASE, 3), ...num(min(x.hasta) - d, 2),
+          ...(x.dias ? [x.dias.reduce((m, n) => m | (1 << n), 0), ...num(x.h_ini, 2), ...num(x.h_fin, 2)] : []), ...[x.nombre, x.casa, x.empresa, x.placas].flatMap(texto)]);
         const key = await crypto.subtle.importKey("jwk", jwk, EC, false, ["sign"]);
-        const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(cuerpo));
-        x.codigo = `K1.${cuerpo}.${b64(firma)}`;
+        const firma = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, cuerpo));
+        x.codigo = "K2" + a45(Uint8Array.from([...cuerpo, ...firma]));
         await srv("srv_codigo", { p_id: x.id, p_codigo: x.codigo });
         return json(x);
       } catch (e) { await srv("srv_borra_pase", { p_id: x.id }).catch(() => {}); throw e; }

@@ -83,7 +83,7 @@ function Resultado({ caso, z, onFin, onOtro }) {
 function Folio({ onClose, onListo }) {
   const [v, setV] = useState(""), [msg, setMsg] = useState(""), [ocupado, setOcupado] = useState(false);
   return <Sheet title="Escribir el código" onClose={onClose}><form onSubmit={async (e) => { e.preventDefault(); setOcupado(true); const m = await onListo(v); if (m) { setMsg(m); setOcupado(false); } }}>
-    <label>Son 6 letras y números, debajo del QR<input className="folio" autoFocus required minLength={6} maxLength={8} value={v} onChange={(e) => { setV(e.target.value.toUpperCase()); setMsg(""); }} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} style={{ textAlign: "center", minHeight: 64, fontSize: 28 }} /></label>
+    <label>Son 6 letras y números, abajo en el pase<input className="folio" autoFocus required minLength={6} maxLength={8} value={v} onChange={(e) => { setV(e.target.value.toUpperCase()); setMsg(""); }} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} style={{ textAlign: "center", minHeight: 64, fontSize: 28 }} /></label>
     {msg && <p className="note bad" role="alert">{msg}</p>}<button className="btn primary" disabled={ocupado}>{ocupado ? "Buscando…" : "Revisar"}</button></form></Sheet>;
 }
 

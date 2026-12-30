@@ -33,6 +33,11 @@ export function vigencia(p, zona, ahora) {
   const a = dia(p.desde, zona, ahora), b = dia(p.hasta, zona, ahora);
   return a === b ? `${a} de ${hora(p.desde, zona)} a ${hora(p.hasta, zona)}` : `${a} ${hora(p.desde, zona)} a ${b} ${hora(p.hasta, zona)}`;
 }
-// Con fecha escrita, para lo que se lee otro dia: mensajes e imagenes.
-export const vigenciaFija = (p, zona) => vigencia(p, zona, 0);
+// Las dos lineas del pase, siempre con fecha escrita: la imagen se lee otro dia.
+export function lineas(p, zona) {
+  if (p.dias) return [mayus(listaDias(p.dias)), `${horaMin(p.h_ini)} a ${horaMin(p.h_fin)}, hasta el ${dia(p.hasta, zona, 0)}`];
+  const a = partes(new Date(p.desde), zona).ymd, b = partes(new Date(p.hasta), zona).ymd;
+  if (a === b) return [mayus(new Date(p.desde).toLocaleDateString("es-MX", { timeZone: zona, weekday: "long", day: "numeric", month: "long" }).replace(",", "")), `${hora(p.desde, zona)} a ${hora(p.hasta, zona)}`];
+  return [`De ${dia(p.desde, zona, 0)}, ${hora(p.desde, zona)}`, `a ${dia(p.hasta, zona, 0)}, ${hora(p.hasta, zona)}`];
+}
 export const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);

@@ -7,12 +7,12 @@ Control de acceso por QR para fraccionamientos y condominios. Una sola entrada (
 | `/residente` | Una cuenta por casa. Crea pases y los manda por WhatsApp |
 | `/seguridad` | La caseta. Escanea, funciona sin internet |
 | `/admin` | La administración. Casas, historial, guardias, resumen |
-| `/p/…` | Lo que abre la visita. Sin cuenta |
 | `/activar#…` | Enlace de un solo uso para crear contraseña |
 
 ## Reglas que no se rompen
 - **Sencillez primero.** Pase nuevo en menos de 30 segundos, frecuente en 2 toques, un botón grande en la caseta.
 - **Diseño:** la base de Kordanza. Onest solo en títulos y cifras, letra del sistema en el resto, tarjetas de 24 px, vidrio (Liquid Glass) solo en barras que flotan. Nada que se toque mide menos de 44 px. Claro y oscuro.
+- **La visita no hace nada.** Recibe su pase como una sola imagen y la muestra. Sin enlaces, cuentas ni pasos.
 - **La caseta trabaja sin internet.** Verifica la firma del QR en el dispositivo y guarda los registros hasta que vuelve la conexión.
 - **Cada fraccionamiento ve solo lo suyo.** Lo garantiza la base (RLS), no la pantalla.
 - La llave del navegador es la *publicable*. La `service_role` nunca se sube ni se usa fuera de la función `kora`.

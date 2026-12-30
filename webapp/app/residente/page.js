@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useState } from "react";
 import useSesion, { Espera, salir, clave, useToast } from "../../components/useSesion";
 import { supabase, errorText, rpc } from "../../lib/supabase";
-import { dia, hora, mayus, vigencia, vigenciaFija } from "../../lib/tiempo";
+import { dia, hora, mayus, vigencia } from "../../lib/tiempo";
 import { TIPO, MOTIVOS, estado } from "../../lib/pase";
 import Icon, { Brand } from "../../components/Icon";
 import NuevoPase from "../../components/NuevoPase";
 import ClaveNueva from "../../components/ClaveNueva";
-import QR, { guardarImagen } from "../../components/QR";
+import Boleto from "../../components/Boleto";
 import Sheet from "../../components/Sheet";
 
 const ICONO = { visita: "persona", proveedor: "caja", personal: "repetir" };
@@ -62,15 +62,13 @@ export default function Residente() {
 
 function VerPase({ p, yo, entrada, onClose, onOtra, onCancelado }) {
   const z = yo.fracc.zona, [t, c] = estado(p), vivo = c === "ok" || c === "aviso", [seguro, setSeguro] = useState(false), [error, setError] = useState(""), [ocupado, setOcupado] = useState(false);
-  const enlace = `${location.origin}/p/${p.enlace}`, texto = `Hola, ${p.nombre.split(" ")[0]}. Este es tu pase para entrar a ${yo.fracc.nombre}, ${yo.casa.nombre}. Podrás entrar ${vigenciaFija(p, z)}. Muéstralo en la caseta: ${enlace}`;
   const cancelar = async () => { setOcupado(true); try { await rpc("cancelar_pase", { p_id: p.id }); onCancelado(); } catch (e) { setError(errorText(e)); setOcupado(false); } };
   return <Sheet title={p.recien ? "Pase listo" : TIPO[p.tipo]} onClose={onClose}><div className="pase">
-    <QR texto={p.codigo} no={!vivo} />
-    <div className="stack junto" style={{ gap: 4 }}><h3>{p.nombre}</h3>{p.empresa && <p>{p.empresa}</p>}<p className="hint">{mayus(vigencia(p, z))}</p></div>
-    {vivo ? <><a className="btn primary" href={"https://wa.me/?text=" + encodeURIComponent(texto)} target="_blank" rel="noreferrer"><Icon n="chat" />Enviar por WhatsApp</a><button className="btn" onClick={() => guardarImagen(p, [p.nombre, `${yo.fracc.nombre}, ${yo.casa.nombre}`, mayus(vigenciaFija(p, z))])}><Icon n="bajar" />Guardar imagen</button></> : <><p className="note">Este pase está {t === "Cancelado" ? "cancelado" : "terminado"}.</p>{yo.casa.activo && <button className="btn primary" onClick={onOtra}>Crear otro igual</button>}</>}
-    <dl className="card facts" style={{ padding: "6px 20px" }}><div><dt>Código</dt><dd className="folio">{p.folio}</dd></div>{p.placas && <div><dt>Placas</dt><dd>{p.placas}</dd></div>}<div><dt>Entrada</dt><dd>{entrada ? `${dia(entrada.ocurrio_at, z)}, ${hora(entrada.ocurrio_at, z)}` : "Todavía no llega"}</dd></div></dl>
+    <Boleto p={p} fracc={yo.fracc.nombre} casa={yo.casa.nombre} zona={z} vivo={vivo} />
+    {!vivo && <><p className="note">Este pase está {t === "Cancelado" ? "cancelado" : "terminado"}.</p>{yo.casa.activo && <button className="btn primary" onClick={onOtra}>Crear otro igual</button>}</>}
+    {(entrada || p.placas) && <dl className="card facts" style={{ padding: "6px 20px" }}>{p.placas && <div><dt>Placas</dt><dd>{p.placas}</dd></div>}{entrada && <div><dt>Entrada</dt><dd>{mayus(dia(entrada.ocurrio_at, z))}, {hora(entrada.ocurrio_at, z)}</dd></div>}</dl>}
     {error && <p className="note bad" role="alert">{error}</p>}
-    {vivo && (seguro ? <div className="stack"><p>Ya no podrá entrar con este pase. ¿Lo cancelas?</p><button className="btn solid-danger" disabled={ocupado} onClick={cancelar}>Sí, cancelar pase</button><button className="btn" onClick={() => setSeguro(false)}>No, dejarlo</button></div> : <button className="link down" style={{ justifySelf: "center" }} onClick={() => setSeguro(true)}>Cancelar pase</button>)}
+    {vivo && (seguro ? <div className="stack"><p>La caseta ya no aceptará este pase, aunque la visita tenga la imagen. Avísale tú. ¿Lo cancelas?</p><button className="btn solid-danger" disabled={ocupado} onClick={cancelar}>Sí, cancelar pase</button><button className="btn" onClick={() => setSeguro(false)}>No, dejarlo</button></div> : <button className="link down" style={{ justifySelf: "center" }} onClick={() => setSeguro(true)}>Cancelar pase</button>)}
   </div></Sheet>;
 }
 
