@@ -1,503 +1,135 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-MX">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kora Access — Control de acceso con pases verificados</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#101826;
-    --ink-soft:#1c2636;
-    --paper:#f1f2ee;
-    --paper-dim:#e7e8e2;
-    --emerald:#1b5e4a;
-    --copper:#9c6b30;
-    --line:#d8dad6;
-    --line-dark:#2a3446;
-    --text-on-paper:#171d14;
-    --text-muted:#5a6058;
-    --text-on-ink:#eef0ea;
-    --text-on-ink-muted:#a9b0b8;
-    --max:1180px;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    font-family:'IBM Plex Sans', sans-serif;
-    background:var(--paper);
-    color:var(--text-on-paper);
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-  }
-  h1,h2,h3{font-family:'Fraunces', serif; font-weight:500; letter-spacing:-0.01em;}
-  a{color:inherit; text-decoration:none;}
-  .wrap{max-width:var(--max); margin:0 auto; padding:0 32px;}
-  @media(max-width:640px){.wrap{padding:0 20px;}}
-
-  /* ---------- Nav ---------- */
-  nav{
-    position:sticky; top:0; z-index:50;
-    background:rgba(241,242,238,0.86);
-    backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:72px;}
-  .brand{font-family:'Fraunces', serif; font-size:24px; font-style:normal; font-weight:500; color:var(--text-on-paper); display:flex; align-items:center; gap:12px; letter-spacing:-0.01em;}
-  .brand img{height:52px; width:auto; display:block;}
-  @media(max-width:640px){.brand{font-size:19px;} .brand img{height:40px;}}
-  .hero-logo{height:104px; width:auto; display:block; margin-bottom:26px; filter:drop-shadow(0 2px 14px rgba(0,0,0,0.35)); opacity:0; transform:translateY(14px); animation:rise 0.9s cubic-bezier(.2,.7,.2,1) 0.05s forwards;}
-  @media(max-width:640px){.hero-logo{height:72px; margin-bottom:20px;}}
-  .navlinks{display:flex; gap:32px; font-size:15px; color:var(--text-muted);}
-  .navlinks a:hover{color:var(--text-on-paper);}
-  .nav-cta{
-    background:var(--ink); color:var(--text-on-ink);
-    padding:10px 20px; border-radius:2px; font-size:14px; font-weight:500;
-  }
-  @media(max-width:800px){.navlinks{display:none;}}
-
-  /* ---------- Hero ---------- */
-  .hero{
-    position:relative; min-height:92vh; display:flex; align-items:flex-end;
-    background:linear-gradient(180deg, var(--ink) 0%, var(--ink-soft) 60%, #232f45 100%);
-    overflow:hidden;
-  }
-  .hero-video{
-    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;
-  }
-  .hero-overlay{
-    position:absolute; inset:0; z-index:1;
-    background:linear-gradient(180deg, rgba(16,24,38,0.55) 0%, rgba(16,24,38,0.35) 45%, rgba(16,24,38,0.92) 100%);
-  }
-  .hero-video-note{display:none;}
-  .hero-content{position:relative; z-index:2; padding:80px 0 72px;}
-  .hero h1{
-    color:var(--text-on-ink); font-size:clamp(38px, 6vw, 68px); line-height:1.05;
-    max-width:820px; opacity:0; transform:translateY(14px);
-    animation:rise 0.9s cubic-bezier(.2,.7,.2,1) 0.15s forwards;
-  }
-  .hero p.sub{
-    color:var(--text-on-ink-muted); font-size:19px; max-width:560px; margin-top:22px;
-    opacity:0; transform:translateY(14px);
-    animation:rise 0.9s cubic-bezier(.2,.7,.2,1) 0.35s forwards;
-  }
-  .hero-ctas{display:flex; gap:16px; margin-top:36px; flex-wrap:wrap;
-    opacity:0; transform:translateY(14px);
-    animation:rise 0.9s cubic-bezier(.2,.7,.2,1) 0.5s forwards;
-  }
-  @keyframes rise{to{opacity:1; transform:translateY(0);}}
-  @media (prefers-reduced-motion: reduce){
-    .hero h1,.hero p.sub,.hero-ctas{animation:none; opacity:1; transform:none;}
-  }
-  .btn{
-    display:inline-flex; align-items:center; padding:14px 26px; font-size:15px; font-weight:500;
-    border-radius:2px; transition:transform 0.15s ease, background 0.15s ease;
-  }
-  .btn:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--emerald); outline-offset:2px;}
-  .btn-primary{background:var(--emerald); color:#fff;}
-  .btn-primary:hover{transform:translateY(-1px);}
-  .btn-ghost{border:1px solid var(--line-dark); color:var(--text-on-ink);}
-  .btn-ghost:hover{background:rgba(255,255,255,0.06);}
-
-  /* ---------- Section shell ---------- */
-  section{padding:110px 0;}
-  .section-head{max-width:640px; margin-bottom:64px;}
-  .section-head h2{font-size:clamp(28px,3.4vw,40px); color:var(--text-on-paper);}
-  .section-head p{color:var(--text-muted); font-size:17px; margin-top:14px;}
-
-  /* ---------- Cómo funciona (secuencia real -> numerada) ---------- */
-  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:40px;}
-  @media(max-width:800px){.steps{grid-template-columns:1fr;}}
-  .step{border-top:1px solid var(--line); padding-top:22px;}
-  .step .num{font-family:'Fraunces', serif; font-size:15px; color:var(--copper);}
-  .step h3{font-size:21px; margin-top:10px; color:var(--text-on-paper);}
-  .step p{color:var(--text-muted); margin-top:10px; font-size:15px;}
-
-  /* ---------- Ventajas — bloques alternados ---------- */
-  .adv{background:var(--paper-dim);}
-  .adv-row{display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; padding:56px 0;}
-  .adv-row:not(:last-child){border-bottom:1px solid var(--line);}
-  .adv-row.reverse .adv-media{order:2;}
-  @media(max-width:800px){
-    .adv-row, .adv-row.reverse .adv-media{grid-template-columns:1fr; order:0;}
-    .adv-row{grid-template-columns:1fr;}
-  }
-  .adv-media{
-    aspect-ratio:4/3; border-radius:4px; overflow:hidden;
-  }
-  .adv-media img{width:100%; height:100%; object-fit:cover; display:block;}
-  .adv-text .tag{font-size:13px; color:var(--emerald); font-weight:600;}
-  .adv-text h3{font-size:28px; margin-top:10px; color:var(--text-on-paper);}
-  .adv-text p{color:var(--text-muted); margin-top:14px; font-size:16px; max-width:440px;}
-
-  /* ---------- Seguridad (bloque oscuro, tono serio) ---------- */
-  .security{background:var(--ink); color:var(--text-on-ink);}
-  .security .section-head h2{color:var(--text-on-ink);}
-  .security .section-head p{color:var(--text-on-ink-muted);}
-  .sec-grid{display:flex; flex-wrap:wrap; gap:1px; background:var(--line-dark); border:1px solid var(--line-dark);}
-  .sec-grid .sec-item{flex:1 1 230px;}
-  .sec-item{background:var(--ink); padding:32px;}
-  .sec-item h4{font-size:17px; font-weight:500; color:var(--text-on-ink); font-family:'IBM Plex Sans';}
-  .sec-item p{color:var(--text-on-ink-muted); font-size:14.5px; margin-top:10px;}
-
-  /* ---------- Precios ---------- */
-  .pricing-table{width:100%; border-collapse:collapse; margin-top:8px;}
-  .pricing-table th, .pricing-table td{text-align:left; padding:16px 18px; border-bottom:1px solid var(--line); font-size:15px;}
-  .pricing-table th{color:var(--text-muted); font-weight:500; font-size:13px;}
-  .pricing-table td.price{font-family:'Fraunces', serif; font-size:18px;}
-  .pricing-note{color:var(--text-muted); font-size:14px; margin-top:18px;}
-
-  /* ---------- Contacto ---------- */
-  .contact-wrap{display:grid; grid-template-columns:1fr 1fr; gap:64px;}
-  @media(max-width:800px){.contact-wrap{grid-template-columns:1fr;}}
-  .price-anchor{
-    font-family:'Fraunces', serif; font-size:34px; color:var(--text-on-paper); margin-top:6px;
-  }
-  .price-anchor span{font-size:16px; font-family:'IBM Plex Sans'; color:var(--text-muted); font-weight:400;}
-  .whatsapp-btn{
-    display:inline-flex; align-items:center; gap:10px; margin-top:24px;
-    background:#1f8a52; color:#fff; padding:13px 22px; border-radius:2px; font-size:15px; font-weight:500;
-  }
-  form.contact-form{display:flex; flex-direction:column; gap:14px;}
-  form.contact-form label{font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block;}
-  form.contact-form input, form.contact-form select, form.contact-form textarea{
-    width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:2px;
-    background:#fff; font-family:'IBM Plex Sans'; font-size:15px; color:var(--text-on-paper);
-  }
-  form.contact-form textarea{min-height:90px; resize:vertical;}
-  form.contact-form button{
-    margin-top:6px; align-self:flex-start; background:var(--ink); color:var(--text-on-ink);
-    padding:13px 26px; border:none; border-radius:2px; font-size:15px; font-weight:500; cursor:pointer;
-    font-family:'IBM Plex Sans';
-  }
-
-  /* ---------- Cobertura nacional ---------- */
-  .coverage{background:var(--paper-dim);}
-  .coverage-inner{display:flex; align-items:center; gap:56px; flex-wrap:wrap;}
-  .coverage-map{
-    flex:1; min-width:260px; aspect-ratio:4/3; border-radius:4px; overflow:hidden;
-  }
-  .coverage-map img{width:100%; height:100%; object-fit:cover; display:block;}
-  .coverage-text{flex:1; min-width:260px;}
-
-  /* ---------- Floating WhatsApp ---------- */
-  .wa-float{
-    position:fixed; bottom:26px; right:26px; z-index:60;
-    background:#25D366; color:#fff; width:56px; height:56px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,0.28);
-  }
-  .wa-float:hover{transform:scale(1.05);}
-
-  /* ---------- Blog teaser ---------- */
-  .blog{background:var(--paper-dim);}
-  .blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:36px; align-items:start;}
-  @media(max-width:800px){.blog-grid{grid-template-columns:1fr;}}
-  .post-more{display:none; margin-top:14px; font-size:14.5px; color:var(--text-on-paper);}
-  .post-more.open{display:block;}
-  .post-more h4{font-size:15px; font-family:'IBM Plex Sans'; font-weight:600; margin-top:16px; margin-bottom:6px;}
-  .post-more p{color:var(--text-muted); margin-top:0; font-size:14.5px;}
-  .post-toggle{
-    margin-top:12px; width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
-    background:transparent; font-size:16px; line-height:1; cursor:pointer; color:var(--text-on-paper);
-  }
-  .post-toggle:hover{background:var(--paper);}
-  .post{border-top:1px solid var(--line); padding-top:18px;}
-  .post .cat{font-size:12.5px; color:var(--copper);}
-  .post h3{font-size:19px; margin-top:8px; color:var(--text-on-paper); font-weight:500;}
-  .post p{color:var(--text-muted); font-size:14.5px; margin-top:8px;}
-
-  /* ---------- Footer CTA ---------- */
-  footer{background:var(--ink); color:var(--text-on-ink); padding:90px 0 48px;}
-  .foot-cta h2{color:var(--text-on-ink); font-size:clamp(26px,3.6vw,38px); max-width:620px;}
-  .foot-cta p{color:var(--text-on-ink-muted); margin-top:14px; max-width:480px;}
-  .foot-cta .hero-ctas{margin-top:32px; animation:none; opacity:1; transform:none;}
-  .foot-bottom{
-    margin-top:80px; padding-top:24px; border-top:1px solid var(--line-dark);
-    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
-    font-size:13px; color:var(--text-on-ink-muted);
-  }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kora | Control de acceso con QR para condominios y fraccionamientos</title>
+<meta name="description" content="El residente crea un pase, lo manda por WhatsApp y la caseta lo lee en segundos, también sin internet. Desde $999 al mes. Prueba 30 días gratis.">
+<meta name="theme-color" content="#101826">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:title" content="Kora: tus visitas entran sin hacer fila"><meta property="og:description" content="Pases QR por WhatsApp para condominios y fraccionamientos."><meta property="og:image" content="https://kora-access.vercel.app/assets/compartir.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icono-180.png">
+<link rel="preload" href="assets/onest.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Onest;src:url(assets/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#F2F3F0;--card:#fff;--fill:#E5E8E3;--ink:#101826;--soft:#565D58;--line:#DDE1DA;--verde:#1B5E4A;--cobre:#C08A4E;--claro:#F4F2EC;--menta:#7FD1B2;--display:Onest,-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.marca,.num,output,.datos b{font-family:var(--display);text-wrap:balance}h2{font-size:clamp(34px,4.6vw,58px);line-height:1.04;letter-spacing:-.045em;font-weight:700;max-width:17ch}h3{font-size:22px;line-height:1.2;letter-spacing:-.025em;font-weight:650}
+p{text-wrap:pretty}a{color:inherit;text-decoration:none}ul,ol{list-style:none;padding:0}img,video{display:block;max-width:100%;height:auto}b{font-weight:600}
+:focus-visible{outline:3px solid var(--cobre);outline-offset:3px;border-radius:6px}
+.ancho{width:min(1180px,100% - 40px);margin-inline:auto}.sec{padding-block:clamp(72px,10vw,136px) 0}.sub{color:var(--soft);font-size:20px;max-width:46ch;margin-top:18px}.cab{display:grid;gap:0}
+.marca{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:25px;letter-spacing:-.05em;line-height:1}.marca svg{height:27px}.l1{fill:var(--verde)}.l2{fill:var(--cobre)}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 26px;border-radius:27px;font:600 17px/1.1 var(--display);letter-spacing:-.01em;background:var(--verde);color:#fff;border:0;cursor:pointer;transition:transform .2s,opacity .2s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn.claro{background:var(--claro);color:var(--ink)}.btn.chico{min-height:44px;padding:0 18px;font-size:15px}
+.btn.vidrio{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff52;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+.salta{position:absolute;left:-999px}.salta:focus{left:20px;top:12px;z-index:99;background:#fff;padding:10px 16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Vidrio solo en lo que flota */
+.nav{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1100px,100% - 28px);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 8px 8px 20px;border-radius:32px;background:#ffffffb8;-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:inset 0 0 0 1px #ffffffd9,0 0 0 .5px #0000001a,0 12px 34px #0000001f}.nav nav{display:flex;gap:4px}.nav nav a,.entrar{font-size:15px;font-weight:500;padding:12px 14px;border-radius:20px}.nav nav a:hover,.entrar:hover{background:#1018260d}.nav-fin{display:flex;align-items:center;gap:4px}.nav>a{min-height:44px;display:flex;align-items:center}
+.hero{position:relative;min-height:min(100svh,1000px);overflow:hidden;background:#1d3f69;color:#fff;isolation:isolate}.hero-img{position:absolute;inset:auto 0 0;width:100%;height:max(100% - 90px,56.25vw);object-fit:cover;object-position:58% 100%;-webkit-mask:linear-gradient(transparent,#000 130px);mask:linear-gradient(transparent,#000 130px)}.hero video{opacity:0;transition:opacity .6s}.hero video.lista{opacity:1}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0f1f3dcc 0,#13264a80 32%,transparent 60%);z-index:0}
+.hero-txt{position:relative;z-index:1;width:min(1100px,100% - 48px);margin-inline:auto;padding-top:clamp(112px,14vh,160px);display:grid;gap:16px;justify-items:start}.hero h1{font-size:clamp(46px,6.3vw,90px);line-height:.98;letter-spacing:-.055em;font-weight:700;max-width:11.5ch}.hero p{font-size:clamp(18px,1.7vw,22px);line-height:1.4;max-width:62ch;color:#ecf0f6}.acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.datos{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-block:44px;border-bottom:1px solid var(--line)}.datos b{display:block;font-size:25px;font-weight:700;letter-spacing:-.035em}.datos span{color:var(--soft);font-size:16px}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}.pasos h3{margin-top:24px}.pasos p{color:var(--soft);margin-top:8px;font-size:17px}
+.marco{height:500px;border-radius:36px;overflow:hidden;display:flex;justify-content:center;padding-top:44px}.m1{background:linear-gradient(165deg,#e4ece4,#c5d8cd)}.m2{background:linear-gradient(165deg,#f3e6d3,#dfc19a)}.m3{background:linear-gradient(165deg,#d3e2ee,#a9c3da)}
+.tel{width:268px;flex:none;align-self:flex-start;border-radius:44px;padding:8px;background:#0b111b;box-shadow:0 0 0 1.5px #3a4454,0 30px 60px #10182640,0 6px 14px #10182630}.tel>div{border-radius:36px;overflow:hidden;background:var(--f);padding-top:26px;position:relative}.tel>div:before{content:"";position:absolute;top:8px;left:50%;width:64px;height:17px;border-radius:10px;background:#0b111b;transform:translateX(-50%);z-index:2}.tel img{width:100%}
+.chat{min-height:548px;background:linear-gradient(#fff 84px,#ece7de 84px)!important;display:flex;flex-direction:column}.chat header{height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px}.chat header i{width:34px;height:34px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font:600 15px var(--display)}.chat .glo{background:#fff;color:var(--ink);margin:12px 12px 0;padding:9px 12px;border-radius:4px 16px 16px;font-size:14px;line-height:1.35;width:fit-content;max-width:88%;box-shadow:0 1px 1px #0000001f}.chat .img{padding:5px;max-width:206px}.chat .img img{border-radius:3px 12px 12px}
+.noche{background:var(--ink);color:#fff;margin-top:clamp(80px,11vw,150px);padding-block:clamp(72px,9vw,120px);overflow:hidden}.noche .txt>p{color:#bcc5d0;font-size:20px;margin-top:20px;max-width:42ch}.dos{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(32px,6vw,88px);align-items:center}
+.lista{display:grid;gap:16px;margin-top:34px}.lista li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.42}.lista .i{color:var(--menta);margin-top:1px}.noche .lista span{color:#bcc5d0}.noche .lista b{color:#fff}
+.dos>*,.precio>*{min-width:0}.trio{display:flex;justify-content:center;position:relative}.trio .tel{width:276px;box-shadow:0 0 0 1.5px #465164,0 40px 80px #000000a0}.trio .t1{transform:translate(38px,-34px) rotate(-5deg)}.trio .t2{transform:translate(-26px,34px) rotate(3deg);z-index:1}
+.centro{text-align:center}.centro h2,.centro .sub{margin-inline:auto}.boletos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}.boletos img{border-radius:26px;box-shadow:0 26px 60px #1018262e;width:100%}.boletos figcaption{margin-top:20px;color:var(--soft);font-size:16px}.boletos b{display:block;color:var(--ink);font:650 21px var(--display);letter-spacing:-.02em}
+.compu{margin-top:52px;border-radius:26px;padding:10px;background:#0b111b;box-shadow:0 0 0 1.5px #3a4454,0 50px 100px #10182638}.compu img{border-radius:17px;width:100%}
+.tres,.cuatro{display:grid;gap:32px;margin-top:48px;grid-template-columns:repeat(3,1fr)}.cuatro{grid-template-columns:repeat(4,1fr);gap:28px}.tres p,.cuatro p{color:var(--soft);font-size:17px;margin-top:8px}.cuatro li{border-top:2px solid var(--ink);padding-top:20px}
+.aereo{position:relative;border-radius:40px;overflow:hidden;margin-top:clamp(80px,11vw,150px);color:#fff;min-height:620px;display:flex;align-items:flex-end;isolation:isolate}.aereo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.aereo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,transparent 45%,#0c1422e0 88%)}.aereo>div{padding:clamp(26px,4.5vw,56px)}.aereo p{font-size:20px;max-width:44ch;margin-top:16px;color:#e8ecf2}
+.precio{background:var(--card);border-radius:40px;padding:clamp(24px,4.5vw,60px);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,64px);box-shadow:0 1px 2px #0000000a,0 20px 60px #0000000d}.precio h2{font-size:clamp(32px,3.8vw,48px)}.cuantas{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:36px;font-weight:500}.cuantas output{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em;min-width:2.6em;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:6px 0 18px;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--verde) var(--v,17%),var(--fill) 0)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--verde) var(--v,17%),var(--fill) 0)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0003,0 4px 12px #0000003d}input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0003,0 4px 12px #0000003d}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:4px}.seg label{flex:1}.seg input{position:absolute;opacity:0}.seg span{display:grid;place-items:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:500;text-align:center;padding:4px 8px;cursor:pointer;line-height:1.2}.seg :checked+span{background:#fff;box-shadow:0 1px 5px #00000024}.seg :focus-visible+span{outline:3px solid var(--cobre)}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:16px}th{font-weight:500;color:var(--soft);font-size:14px;text-align:left;padding:8px 14px}td{padding:12px 14px;border-top:1px solid var(--line)}th:last-child,td:last-child{text-align:right}tr.es td{background:#DDEFE7;font-weight:600;border-color:transparent}tr.es td:first-child{border-radius:12px 0 0 12px}tr.es td:last-child{border-radius:0 12px 12px 0}
+.total{background:var(--verde);color:#fff;border-radius:30px;padding:clamp(24px,3vw,38px);display:flex;flex-direction:column;align-items:flex-start}.total #plan{color:#cfe6dc}.num{font-weight:700;font-size:clamp(54px,6.4vw,78px);letter-spacing:-.055em;line-height:1;margin-top:10px}.num small{display:block;font:500 17px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:0;margin-top:10px}.total #porcasa{color:#cfe6dc;margin-top:4px}.total .btn{width:100%;margin-top:auto}.total .lista{margin:26px 0 30px;gap:12px}.total .lista li{font-size:16px}.mini{font-size:15px;color:#cfe6dc;margin-top:16px}
+.pronto h2{font-size:clamp(28px,3vw,38px)}.pronto .tres{margin-top:28px}.pronto li{background:#E9ECE6;border-radius:24px;padding:26px}
+.angosto{max-width:820px}details{border-bottom:1px solid var(--line)}.angosto h2{margin-bottom:28px}summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.angosto summary{font:600 20px/1.3 var(--display);letter-spacing:-.02em;padding:22px 44px 22px 0;position:relative}.angosto summary:after{content:"+";position:absolute;right:6px;top:18px;font-size:28px;font-weight:400;color:var(--verde);transition:transform .2s}.angosto [open] summary:after{transform:rotate(45deg)}.angosto details p{color:var(--soft);padding:0 40px 24px 0}
+.blog{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;align-items:start}.post{background:var(--card);border:0;border-radius:28px;padding:28px}.post[open]{grid-column:1/-1}.post small{color:var(--verde);font-weight:600;font-size:14px}.post h3{margin:10px 0}.post summary p{color:var(--soft);font-size:16px}.leer{display:inline-flex;align-items:center;min-height:44px;color:var(--verde);font-weight:600;margin-top:6px}.post[open] .leer{font-size:0}.post[open] .leer:after{content:"Cerrar";font-size:17px}.prosa{max-width:66ch;padding-top:10px}.prosa h4{font:650 20px var(--display);letter-spacing:-.02em;margin:26px 0 8px}.prosa p{color:var(--soft)}
+.fin .lugar{font-size:16px!important}form{display:grid;gap:16px;background:#1b2536;border-radius:32px;padding:clamp(22px,3vw,34px)}form label{display:grid;gap:7px;font-size:15px;font-weight:500}form input,textarea{width:100%;font:400 17px -apple-system,system-ui,sans-serif;color:#fff;background:#2a3649;border:1px solid #4b5a72;border-radius:14px;padding:13px 15px;min-height:50px;resize:vertical}#aviso:empty{display:none}#aviso{font-size:16px;color:#ffe1b5}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 28px;padding-block:36px max(36px,env(safe-area-inset-bottom));color:var(--soft);font-size:15px}.pie .marca{color:var(--ink)}.pie a{margin-left:22px;display:inline-flex;align-items:center;min-height:44px}
+.wa{position:fixed;right:20px;bottom:max(20px,env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;background:#1f8f4e;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px #00000040}
+.js .ve{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}.js .ve.ya{opacity:1;transform:none}.js .pasos li:nth-child(2),.js figure:nth-child(2){transition-delay:.09s}.js .pasos li:nth-child(3),.js figure:nth-child(3){transition-delay:.18s}
+@media(max-width:940px){.nav nav{display:none}.dos,.precio{grid-template-columns:minmax(0,1fr)}.cuatro{grid-template-columns:1fr 1fr}.pasos{grid-template-columns:1fr;max-width:460px;margin-inline:auto;gap:52px}.blog{grid-template-columns:1fr}.datos{grid-template-columns:1fr 1fr}.trio{margin-top:40px;padding-bottom:30px}}
+@media(max-width:760px){body{font-size:17px}.hero{min-height:min(100svh,860px)}.hero-img{height:100%;object-position:50% 100%;-webkit-mask:none;mask:none}.hero-txt{padding-top:112px;gap:16px}.tres{grid-template-columns:1fr;gap:26px}.pronto .tres{gap:12px}.boletos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:-20px;padding:8px 20px 40px;scrollbar-width:none}.boletos figure{flex:0 0 74%;scroll-snap-align:center}.compu{padding:6px;border-radius:18px;margin-inline:-6px}.compu img{border-radius:13px}.aereo{border-radius:30px;min-height:540px}.precio{border-radius:30px}.trio .tel{width:min(190px,48vw);border-radius:36px}.trio .tel>div{border-radius:29px}.trio .t1{transform:translate(22px,-16px) rotate(-5deg)}.trio .t2{transform:translate(-22px,26px) rotate(3deg)}.pie a:first-child{margin-left:0}}
+@media(max-width:480px){.cuatro{grid-template-columns:1fr}.nav{padding-left:16px}.entrar{padding:12px 10px}.acc .btn{width:100%}.acc{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.js .ve{opacity:1;transform:none}}
+@media(prefers-reduced-transparency:reduce){.nav{background:#fff}}
 </style>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kora", "applicationCategory": "SecurityApplication", "operatingSystem": "Web", "description": "Control de acceso con pases QR para condominios y fraccionamientos en México.", "offers": {"@type": "AggregateOffer", "priceCurrency": "MXN", "lowPrice": "999", "highPrice": "2490", "offerCount": 4}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿La visita tiene que instalar algo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Recibe una imagen por WhatsApp con su código y la muestra en la caseta. No necesita cuenta ni app."}}, {"@type": "Question", "name": "¿Qué pasa si se va el internet en la caseta?", "acceptedAnswer": {"@type": "Answer", "text": "Sigue funcionando. El dispositivo comprueba el pase por sí mismo, guarda los registros y los envía solo cuando vuelve la conexión. Una cancelación hecha durante el corte se refleja al reconectar."}}, {"@type": "Question", "name": "¿Qué equipo necesita la caseta?", "acceptedAnswer": {"@type": "Answer", "text": "Un teléfono o una tableta con cámara. No hay que comprar lectores ni cablear nada."}}, {"@type": "Question", "name": "¿Y si alguien llega sin pase?", "acceptedAnswer": {"@type": "Answer", "text": "El guardia busca la casa, le llama al residente y anota la entrada. La administración decide si permite esta opción."}}, {"@type": "Question", "name": "¿Pueden reenviar un pase?", "acceptedAnswer": {"@type": "Answer", "text": "Una imagen se puede reenviar. Por eso el pase lleva el nombre de la visita y solo sirve en su horario. Si ya se usó, la caseta ve a qué hora entró y pide confirmar que sea la misma persona. El residente puede cancelarlo cuando quiera."}}, {"@type": "Question", "name": "¿Qué datos se guardan y por cuánto tiempo?", "acceptedAnswer": {"@type": "Answer", "text": "Nombre de la visita, casa, hora, y placas si se capturan. El nombre y las placas se borran a los 90 días; después solo quedan cifras."}}, {"@type": "Question", "name": "¿Cuánto tarda en arrancar?", "acceptedAnswer": {"@type": "Answer", "text": "La administración pega su lista de casas desde Excel, invita a los residentes por WhatsApp y conecta el dispositivo de la caseta con un enlace."}}, {"@type": "Question", "name": "¿Hay contrato forzoso?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes pagar mes a mes. Si pagas el año, pagas 10 meses, usas 12 y la activación va incluida."}}]}]</script>
 </head>
 <body>
+<a class="salta" href="#contenido">Ir al contenido</a>
+<header class="nav"><a href="#" aria-label="Kora, inicio"><span class="marca"><svg viewBox="8 6 48 53" aria-hidden="true"><path class="l1" d="M8 27.6a6 6 0 0 1 2.2-4.6L28.2 8.1a6 6 0 0 1 7.6 0L53.8 23a6 6 0 0 1 2.2 4.6V53a6 6 0 0 1-6 6h-7V37a11 11 0 0 0-22 0v22h-7a6 6 0 0 1-6-6Z"/><path class="l2" d="M21 37a11 11 0 0 1 8.7-10.76c1.3-.28 2.3.76 2.3 2V57a2 2 0 0 1-2 2h-9Z"/></svg>kora</span></a><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="#administracion">Administración</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></nav><div class="nav-fin"><a class="entrar" href="https://kora-app-drab.vercel.app">Entrar</a><a class="btn chico" href="#contacto">Pedir demo</a></div></header>
 
-<nav>
-  <div class="wrap">
-    <span class="brand"><img src="assets/kora-icon.png" alt=""> Kora Access</span>
-    <div class="navlinks">
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#ventajas">Ventajas</a>
-      <a href="#seguridad">Seguridad</a>
-      <a href="#precios">Precios</a>
-      <a href="#blog">Blog</a>
-    </div>
-    <a href="#demo" class="nav-cta">Solicitar demo</a>
-  </div>
-</nav>
-
-<header class="hero">
-  <video class="hero-video" autoplay muted loop playsinline poster="assets/hero-poster.jpg">
-    <source src="assets/hero-video.mp4" type="video/mp4">
-  </video>
-  <div class="hero-overlay" aria-hidden="true"></div>
-  <span class="hero-video-note">Reemplazar por video del flujo real (ver prompt sugerido)</span>
-  <div class="wrap hero-content">
-    <img class="hero-logo" src="assets/kora-icon.png" alt="Kora Access">
-    <h1>Un pase para entrar. Un registro de todo lo que pasa.</h1>
-    <p class="sub">Tus residentes generan el acceso desde el celular, tu caseta lo valida en segundos y tu comité tiene, por primera vez, un historial confiable de quién entró y cuándo — en cualquier condominio o fraccionamiento del país.</p>
-    <div class="hero-ctas">
-      <a href="#demo" class="btn btn-primary">Solicitar demo</a>
-      <a href="#precios" class="btn btn-ghost">Conocer precios</a>
-    </div>
-  </div>
-</header>
-
-<section id="como-funciona">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Del celular a la caseta, en tres pasos</h2>
-      <p>El mismo flujo para cualquier tamaño de condominio o fraccionamiento.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">01</div>
-        <h3>El residente genera el pase</h3>
-        <p>Nombre del visitante, domicilio y vigencia. Se envía por WhatsApp en segundos.</p>
-      </div>
-      <div class="step">
-        <div class="num">02</div>
-        <h3>El visitante lo presenta</h3>
-        <p>Sin instalar nada, sin crear cuenta. El código ya trae todo lo necesario.</p>
-      </div>
-      <div class="step">
-        <div class="num">03</div>
-        <h3>Vigilancia valida y decide</h3>
-        <p>Un vistazo, un veredicto claro, el auto avanza.</p>
-      </div>
-    </div>
-  </div>
+<main id="contenido">
+<section class="hero">
+  <picture><source media="(max-width: 760px)" srcset="assets/entrada-alto.webp"><img class="hero-img" src="assets/entrada.webp" alt="Entrada de un fraccionamiento al anochecer: la pluma se abre y un auto pasa frente a la caseta" width="1920" height="1080" fetchpriority="high"></picture>
+  
+  <div class="hero-txt"><h1>Tus visitas entran sin hacer fila.</h1><p>El residente crea un pase, lo manda por WhatsApp y la caseta lo lee en segundos.</p><div class="acc"><a class="btn claro" href="#contacto">Probar 30 días gratis</a><a class="btn vidrio" href="#como">Ver cómo funciona</a></div></div>
 </section>
 
-<section class="adv" id="ventajas">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Un pase, dos beneficios</h2>
-      <p>Pensado tanto para la seguridad del condominio como para la operación diaria de fraccionamientos grandes.</p>
-    </div>
+<ul class="datos ancho"><li><b>1 toque</b><span>para dar acceso</span></li><li><b>Sin app</b><span>para la visita</span></li><li><b>Sin internet</b><span>la caseta sigue leyendo pases</span></li><li><b>Sin equipo especial</b><span>solo un teléfono o tableta</span></li></ul>
 
-    <div class="adv-row">
-      <div class="adv-media"><img src="assets/sec-validacion.jpg" alt="Guardia validando un pase QR en una tablet, veredicto válido en verde"></div>
-      <div class="adv-text">
-        <div class="tag">Seguridad</div>
-        <h3>Cada pase, verificado</h3>
-        <p>Cambiar la hora, el domicilio o el nombre de un visitante invalida el código al instante. Un pase ya usado no vuelve a abrir la puerta — reenviarlo a alguien más no sirve de nada.</p>
-      </div>
-    </div>
-
-    <div class="adv-row reverse">
-      <div class="adv-media"><img src="assets/agilidad-entrada.jpg" alt="Vista aérea de la entrada de un fraccionamiento con autos ingresando sin fila"></div>
-      <div class="adv-text">
-        <div class="tag">Agilidad</div>
-        <h3>Menos fila en la entrada</h3>
-        <p>En un fraccionamiento con decenas de accesos por hora, cada auto que espera a que llamen al departamento es tiempo perdido para todos los que vienen detrás. Con el pase ya autorizado, vigilancia valida en segundos.</p>
-      </div>
-    </div>
-  </div>
+<section id="como" class="ancho sec"><h2>Del celular a la caseta, en tres pasos</h2>
+  <ol class="pasos">
+    <li class="ve"><div class="marco m1"><div class="tel " style="--f:#8f908d"><div><img src="assets/nuevo.webp" alt="Formulario para crear un pase de visita con nombre, día y horario" width="780" height="1600" loading="lazy" decoding="async"></div></div></div><h3>El residente crea el pase</h3><p>Escribe el nombre y elige el horario. Si es alguien frecuente, son dos toques.</p></li>
+    <li class="ve"><div class="marco m2"><div class="tel" style="--f:#fff"><div class="chat"><header><i>A</i><b>Alejandra, Casa 12</b></header><p class="glo">¡Te esperamos mañana! Este es tu pase 👋</p><div class="glo img"><img src="assets/boleto-visita.webp" alt="Pase de Mariana López con código QR, casa, día y horario" width="720" height="960" loading="lazy" decoding="async"></div></div></div></div><h3>La visita lo recibe en su chat</h3><p>Es una imagen. No abre enlaces, no crea cuentas, no instala nada.</p></li>
+    <li class="ve"><div class="marco m3"><div class="tel " style="--f:#17693F"><div><img src="assets/verde.webp" alt="Pantalla verde de la caseta: Puede pasar, Mariana López, Casa 12" width="780" height="1600" loading="lazy" decoding="async"></div></div></div><h3>La caseta lo lee</h3><p>Pantalla verde, puede pasar. La entrada queda registrada sola.</p></li>
+  </ol>
 </section>
 
-<section style="padding:60px 0;">
-  <div class="wrap">
-    <div style="border:1px solid var(--line); border-radius:4px; padding:40px 44px; background:var(--paper-dim);">
-      <h3 style="font-family:'Fraunces',serif; font-weight:500; font-size:24px; color:var(--text-on-paper); margin-bottom:12px;">¿Tu fraccionamiento tiene unidades en renta vacacional?</h3>
-      <p style="color:var(--text-muted); font-size:16px; max-width:640px;">Si tu fraccionamiento permite el acceso a residentes temporales para vacacionar por Airbnb u otras plataformas, esta es una gran opción: cada huésped recibe un pase con vigencia exacta a su estancia — llega el viernes, se va el domingo, y el acceso se cierra solo. Sin llaves que devolver, sin pases que sigan activos después del check-out.</p>
-    </div>
-  </div>
+<section class="noche"><div class="ancho dos">
+  <div class="txt"><h2>La caseta, con un solo botón</h2><p>Pensada para usarse de pie, de noche y con fila. Un toque por visita.</p>
+    <ul class="lista"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Verde pasa, rojo no.</b> Y si no pasa, dice por qué: vencido, cancelado o fuera de horario.</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Funciona sin internet.</b> Lee los pases igual y envía los registros cuando vuelve la señal.</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Cada guardia con su PIN.</b> Se sabe quién estaba en turno en cada entrada.</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>¿Llegó sin pase?</b> Busca la casa, llama al residente y lo anota.</span></li></ul></div>
+  <div class="trio"><div class="tel t1" style="--f:#A8231C"><div><img src="assets/rojo.webp" alt="Pantalla roja de la caseta: No puede pasar, la casa canceló este pase" width="780" height="1600" loading="lazy" decoding="async"></div></div><div class="tel t2" style="--f:#F2F3F0"><div><img src="assets/caseta.webp" alt="Pantalla principal de la caseta con el botón Escanear pase" width="780" height="1600" loading="lazy" decoding="async"></div></div></div>
+</div></section>
+
+<section class="ancho sec centro"><h2>Un color para cada quien</h2><p class="sub">El guardia reconoce de lejos si llega una visita, un proveedor o el personal de casa.</p>
+  <div class="boletos"><figure class="ve"><img src="assets/boleto-visita.webp" alt="Pase verde de visita" width="720" height="960" loading="lazy" decoding="async"><figcaption><b>Visita</b>Hasta 2 días</figcaption></figure><figure class="ve"><img src="assets/boleto-proveedor.webp" alt="Pase azul de proveedor" width="720" height="960" loading="lazy" decoding="async"><figcaption><b>Proveedor</b>Con empresa y placas</figcaption></figure><figure class="ve"><img src="assets/boleto-personal.webp" alt="Pase naranja de personal de casa" width="720" height="960" loading="lazy" decoding="async"><figcaption><b>Personal de casa</b>Días y horario fijos, por semana</figcaption></figure></div>
 </section>
 
-<section class="security" id="seguridad">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Cómo se protege cada pase</h2>
-      <p>Construido con tecnología de vanguardia — incluyendo inteligencia artificial aplicada a la detección de patrones — para estar siempre un paso adelante. Sustituir por el estado real (piloto / producción) antes de publicar.</p>
-    </div>
-    <div class="sec-grid">
-      <div class="sec-item">
-        <h4>Firma verificable</h4>
-        <p>Cada pase lleva una firma que detecta cualquier alteración de sus datos.</p>
-      </div>
-      <div class="sec-item">
-        <h4>Un solo uso</h4>
-        <p>Un pase ya usado no vuelve a abrir la puerta, aunque se reenvíe la captura.</p>
-      </div>
-      <div class="sec-item">
-        <h4>Funciona sin señal</h4>
-        <p>La caseta valida aunque no haya internet, sin renunciar a comprobar el pase.</p>
-      </div>
-    </div>
-  </div>
+<section id="administracion" class="ancho sec"><div class="cab"><h2>Todo el fraccionamiento, en una pantalla</h2><p class="sub">La administración sabe quién entró, a qué casa y a qué hora, sin buscar en una libreta.</p></div>
+  <div class="compu ve"><img src="assets/admin.webp" alt="Panel de administración con entradas del día, horas con más movimiento y motivos de rechazo" width="1800" height="1153" loading="lazy" decoding="async"></div>
+  <ul class="tres"><li><h3>Lista de casas desde Excel</h3><p>Pégala completa e invita a cada residente por WhatsApp.</p></li><li><h3>Historial que se encuentra</h3><p>Busca por nombre, empresa, placas o guardia, y descárgalo.</p></li><li><h3>Reporte para tu asamblea</h3><p>Entradas, horas pico y rechazos, listo para guardar en PDF.</p></li></ul>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Servicios adicionales</h2>
-      <p>Complementa el control de acceso según lo que tu condominio necesite.</p>
-    </div>
-    <div style="display:flex; flex-wrap:wrap; gap:24px;">
-      <div style="flex:1 1 280px; border:1px solid var(--line); border-radius:4px; padding:28px; background:#fff;">
-        <div style="font-family:'Fraunces',serif; font-size:20px; color:var(--text-on-paper);">Security Insights</div>
-        <div style="font-family:'IBM Plex Sans'; font-size:14px; font-weight:600; color:var(--emerald); margin-top:4px;">+$500 MXN/mes</div>
-        <p style="color:var(--text-muted); margin-top:12px; font-size:15px;">Detección de patrones fuera de lo común y un reporte visual y ejecutivo cada mes para la administración: accesos totales, autorizados vs. rechazados, horarios de mayor actividad y alertas relevantes — listo para presentar al comité.</p>
-      </div>
-      <div style="flex:1 1 280px; border:1px solid var(--line); border-radius:4px; padding:28px; background:#fff;">
-        <div style="font-family:'Fraunces',serif; font-size:20px; color:var(--text-on-paper);">Paquetería</div>
-        <div style="font-family:'IBM Plex Sans'; font-size:14px; font-weight:600; color:var(--emerald); margin-top:4px;">+$750 MXN/mes</div>
-        <p style="color:var(--text-muted); margin-top:12px; font-size:15px;">El guardia busca el departamento o casa en su panel, presiona un botón y el residente recibe al instante un aviso de que su paquete ya está en caseta o recepción.</p>
-      </div>
-    </div>
-  </div>
+<section class="ancho"><div class="aereo ve"><img src="assets/aerea.webp" alt="Vista aérea de la entrada de un fraccionamiento con autos entrando sin fila" width="1600" height="1000" loading="lazy" decoding="async"><div><h2>Menos llamadas, menos espera</h2><p>Cuando el pase ya viene autorizado, el guardia no tiene que marcar a cada casa mientras los autos se forman.</p></div></div></section>
+
+<section class="ancho sec"><div class="cab"><h2>Cuidamos el acceso y también los datos</h2></div><ul class="cuatro"><li><h3>Cada pase va firmado</h3><p>Si alguien cambia el nombre, la casa o la hora, la caseta lo rechaza.</p></li><li><h3>Se cancela en cualquier momento</h3><p>El residente lo cancela y la caseta deja de aceptarlo en cuanto tiene conexión.</p></li><li><h3>Cada fraccionamiento ve lo suyo</h3><p>Los residentes ven solo su casa. La información nunca se mezcla.</p></li><li><h3>No guardamos de más</h3><p>Nombres y placas de las visitas se borran a los 90 días.</p></li></ul></section>
+
+<section id="precios" class="ancho sec"><div class="precio"><div><h2>Un precio claro, según tus casas</h2><p class="sub">Prueba 30 días sin costo. Todos los guardias y dispositivos que necesites, sin costo extra.</p>
+    <label class="cuantas" for="casas"><span>¿Cuántas casas o departamentos?</span><output id="n" for="casas">40</output></label><input id="casas" type="range" min="5" max="205" value="40" step="1">
+    <div class="seg" role="radiogroup" aria-label="Forma de pago"><label><input type="radio" name="pago" value="m" checked><span>Cada mes</span></label><label><input type="radio" name="pago" value="a"><span>Anual, 2 meses gratis</span></label></div>
+    <table><caption class="sr">Precios por mes</caption><thead><tr><th>Casas o deptos</th><th>Al mes</th></tr></thead><tbody><tr data-h="20"><td>Hasta 20</td><td>$999</td></tr><tr data-h="50"><td>21 a 50</td><td>$1,290</td></tr><tr data-h="100"><td>51 a 100</td><td>$1,690</td></tr><tr data-h="200"><td>101 a 200</td><td>$2,490</td></tr></tbody></table></div>
+  <div class="total" aria-live="polite"><p id="plan">De 21 a 50 casas</p><p class="num"><span id="total">$1,290</span><small id="cada">al mes, más IVA</small></p><p id="porcasa">$32 por casa al mes</p>
+    <ul class="lista"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Panel de residente, caseta y administración</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Varias casetas y dispositivos</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Historial descargable y reporte en PDF</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="act">Activación única de $1,500</span></li></ul><a class="btn claro" href="#contacto">Probar 30 días gratis</a><p class="mini">¿Administras 3 condominios o más? Tienes 15% de descuento.</p></div></div>
 </section>
 
-<section class="coverage">
-  <div class="wrap">
-    <div class="coverage-inner">
-      <div class="coverage-map"><img src="assets/cobertura-mexico.jpg" alt="Mapa de cobertura en la República Mexicana"></div>
-      <div class="coverage-text">
-        <h2 style="font-size:clamp(26px,3.2vw,34px);">Disponible en toda la República Mexicana</h2>
-        <p style="color:var(--text-muted); margin-top:16px; max-width:440px;">Funciona en el navegador del celular, sin instalación ni hardware especial — por eso se puede activar en condominios y fraccionamientos de cualquier ciudad del país, desde un edificio de 10 departamentos hasta un desarrollo residencial grande.</p>
-      </div>
-    </div>
-  </div>
+<section class="ancho sec pronto"><h2>Lo que viene</h2><ul class="tres"><li><h3>Paquetería</h3><p>Aviso al residente cuando llega un paquete a la caseta.</p></li><li><h3>Renta vacacional</h3><p>Pases que duran lo mismo que la estancia del huésped, para fraccionamientos que permiten Airbnb.</p></li><li><h3>Eventos</h3><p>Un solo pase para la lista de invitados.</p></li></ul></section>
+
+<section id="preguntas" class="ancho sec angosto"><h2>Preguntas frecuentes</h2><details><summary>¿La visita tiene que instalar algo?</summary><p>No. Recibe una imagen por WhatsApp con su código y la muestra en la caseta. No necesita cuenta ni app.</p></details><details><summary>¿Qué pasa si se va el internet en la caseta?</summary><p>Sigue funcionando. El dispositivo comprueba el pase por sí mismo, guarda los registros y los envía solo cuando vuelve la conexión. Una cancelación hecha durante el corte se refleja al reconectar.</p></details><details><summary>¿Qué equipo necesita la caseta?</summary><p>Un teléfono o una tableta con cámara. No hay que comprar lectores ni cablear nada.</p></details><details><summary>¿Y si alguien llega sin pase?</summary><p>El guardia busca la casa, le llama al residente y anota la entrada. La administración decide si permite esta opción.</p></details><details><summary>¿Pueden reenviar un pase?</summary><p>Una imagen se puede reenviar. Por eso el pase lleva el nombre de la visita y solo sirve en su horario. Si ya se usó, la caseta ve a qué hora entró y pide confirmar que sea la misma persona. El residente puede cancelarlo cuando quiera.</p></details><details><summary>¿Qué datos se guardan y por cuánto tiempo?</summary><p>Nombre de la visita, casa, hora, y placas si se capturan. El nombre y las placas se borran a los 90 días; después solo quedan cifras.</p></details><details><summary>¿Cuánto tarda en arrancar?</summary><p>La administración pega su lista de casas desde Excel, invita a los residentes por WhatsApp y conecta el dispositivo de la caseta con un enlace.</p></details><details><summary>¿Hay contrato forzoso?</summary><p>Puedes pagar mes a mes. Si pagas el año, pagas 10 meses, usas 12 y la activación va incluida.</p></details></section>
+
+<section id="blog" class="ancho sec"><h2>Vivir y administrar mejor</h2><div class="blog"><details class="post"><summary><small>Seguridad</small><h3>Qué hacer si la caseta retiene identificaciones</h3><p>Riesgos y alternativas más simples para controlar el acceso sin quedarte con documentos de terceros.</p><span class="leer">Leer</span></summary><div class="prosa"><h4>¿Qué puede salir mal?</h4><p>Retener una identificación oficial (INE, licencia, pasaporte) coloca al condominio en una posición legal incómoda: la administración se convierte, sin quererlo, en depositaria de un documento oficial ajeno. Si el documento se pierde, se daña o se confunde con el de otro visitante, la responsabilidad recae sobre quien lo retuvo. Además, una identificación retenida no prueba nada por sí sola: no confirma que quien la entregó sea efectivamente quien dice ser, ni que esté autorizado por el residente correcto.</p><h4>El problema de fondo</h4><p>La retención de identificaciones intenta resolver un problema de confianza (¿esta persona está autorizada?) con una herramienta que no lo resuelve: un documento no dice si alguien fue invitado. Solo el residente sabe a quién espera, y cuándo.</p><h4>Una alternativa más simple</h4><p>La autorización debería originarse en quien tiene la información real: el residente. Cuando genera un pase digital con nombre, domicilio y vigencia antes de que la visita llegue, la caseta ya no necesita "confiar" en un documento físico, solo verificar que el pase es auténtico y está vigente. La identidad se coteja visualmente, sin retener nada.</p><h4>Qué buscar en un sistema de control de acceso</h4><p>Prioriza tres cosas: que la autorización nazca del residente y no de la caseta, que el sistema funcione aunque no haya internet (las casetas suelen tener mala señal), y que quede un registro auditable de quién entró, cuándo y autorizado por quién. Modernizar el acceso no significa agregar fricción: significa mover la decisión al momento correcto, antes de que la visita llegue.</p></div></details><details class="post"><summary><small>Diseño de interiores</small><h3>Cómo un buen lobby cambia la percepción de seguridad</h3><p>Luz, materiales y recorrido: lo que un residente siente al cruzar la entrada, antes de llegar a su puerta.</p><span class="leer">Leer</span></summary><div class="prosa"><h4>El efecto de la primera impresión</h4><p>Un vestíbulo bien iluminado, con materiales cálidos y un recorrido claro desde la calle hasta los elevadores, comunica orden. Un residente que cruza un espacio limpio y bien pensado, con señalización clara de hacia dónde ir, siente que el edificio está cuidado, y un edificio que se percibe cuidado se percibe también más seguro, incluso antes de que exista evidencia objetiva de ello.</p><h4>Luz como herramienta de seguridad, no solo de estética</h4><p>La iluminación pareja, sin zonas de sombra cerca de accesos o pasillos, reduce puntos ciegos reales y también la sensación de vulnerabilidad. Conviene evitar contrastes extremos entre zonas muy iluminadas y zonas oscuras: el ojo tarda en adaptarse, y ese instante de ceguera parcial es justo lo que se busca evitar en un punto de acceso.</p><h4>El recorrido cuenta una historia</h4><p>Cuando el trayecto desde la caseta hasta la puerta del residente es legible, sin desvíos confusos y con vigilancia visible pero no invasiva, el visitante entiende que está siendo observado sin sentirse tratado como sospechoso. Ese balance es difícil de lograr solo con cámaras; se logra con diseño.</p><h4>Tecnología que no interrumpe la experiencia</h4><p>Un control de acceso digital bien integrado no debería sentirse como una barrera adicional en ese recorrido. Un pase que se valida en segundos, sin formularios ni documentos que entregar, mantiene la fluidez del espacio: la seguridad se vuelve invisible, en el buen sentido. Un buen lobby y un buen sistema de acceso persiguen lo mismo: que quien cruza la entrada sienta que el edificio sabe lo que hace.</p></div></details><details class="post"><summary><small>Estilo de vida residencial</small><h3>Vivir en condominio: lo que nadie te cuenta al mudarte</h3><p>De las reglas del comité a las visitas de fin de semana, la vida real dentro de un condominio o fraccionamiento.</p><span class="leer">Leer</span></summary><div class="prosa"><h4>El reglamento es más presente de lo que crees</h4><p>Cada condominio tiene su propio reglamento interno: horarios de ruido, uso de áreas comunes, reglas para mascotas y, sí, también reglas para recibir visitas. La convivencia funciona mejor cuando todos entienden y respetan esas reglas, no solo cuando existen en un documento que nadie leyó.</p><h4>Las visitas son más frecuentes de lo que imaginas</h4><p>Entre repartidores, familiares, servicio de limpieza, mantenimiento y amigos, un hogar promedio recibe más visitas de las que uno esperaría antes de vivir en comunidad. Cada una de esas visitas pasa, en algún momento, por la caseta o la entrada principal: el punto donde la experiencia de vivir en condominio se siente más, para bien o para mal.</p><h4>El comité de vecinos: la política de tu edificio</h4><p>Cada condominio tiene, formal o informalmente, un grupo de vecinos que decide sobre gastos comunes, mejoras y reglas. Participar en esas decisiones, aunque sea ocasionalmente, cambia la experiencia de vivir ahí: de sentir que las reglas se imponen, a sentir que ayudaste a definirlas.</p><h4>La seguridad es responsabilidad compartida</h4><p>Ningún sistema de vigilancia reemplaza el hábito simple de no dejar la puerta abierta o de no compartir el código de acceso con quien no lo necesita. La tecnología ayuda, un pase que solo funciona para la visita y el horario correctos quita mucha carga mental, pero la convivencia sigue dependiendo de que cada residente haga su parte.</p></div></details></div></section>
+
+<section id="contacto" class="noche fin"><div class="ancho dos"><div class="txt"><h2>Pruébalo en tu fraccionamiento</h2><p>Cuéntanos cuántas casas tienen y te mostramos cómo funciona, de residente a caseta, en 15 minutos.</p><p class="lugar">Ciudad de México y Estado de México. Funciona en todo el país.</p></div>
+  <form id="forma"><label>Nombre<input name="nombre" required autocomplete="name" maxlength="80"></label><label>Fraccionamiento o condominio<input name="fracc" required maxlength="80"></label><label>Casas o departamentos<input name="casas" type="number" inputmode="numeric" min="1" max="5000" required></label><label>Mensaje, si quieres<textarea name="msj" rows="3" maxlength="500"></textarea></label><button class="btn claro">Pedir demo por WhatsApp</button><p id="aviso" role="status"></p></form></div>
 </section>
-
-<section id="precios">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Cotiza para tu condominio o fraccionamiento</h2>
-      <p>El precio depende del número de unidades — departamentos o casas. Cuéntanos de tu edificio o fraccionamiento y te armamos una cotización. Si administras varios condominios o fraccionamientos, tenemos un precio especial por volumen.</p>
-    </div>
-    <div class="contact-wrap">
-      <div>
-        <div class="price-anchor">Desde $2,000 <span>MXN + IVA / mes</span></div>
-        <p style="color:var(--text-muted); margin-top:14px; max-width:380px;">Aplica a condominios de hasta 20 unidades (departamentos o casas). Edificios y fraccionamientos más grandes: cotización según número de unidades. Administradoras con múltiples condominios: precio especial por volumen.</p>
-        <div style="margin-top:22px; padding-top:20px; border-top:1px solid var(--line); font-size:14.5px; color:var(--text-muted); max-width:380px;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Cuota de activación (única)</span><strong style="color:var(--text-on-paper);">$5,000 MXN</strong></div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>+ Security Insights</span><strong style="color:var(--text-on-paper);">$500 MXN/mes</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>+ Paquetería</span><strong style="color:var(--text-on-paper);">$750 MXN/mes</strong></div>
-        </div>
-      </div>
-      <form class="contact-form" onsubmit="return false;">
-        <div>
-          <label for="nombre">Nombre</label>
-          <input id="nombre" type="text" placeholder="Tu nombre">
-        </div>
-        <div>
-          <label for="telefono">Teléfono o correo</label>
-          <input id="telefono" type="text" placeholder="¿Cómo te contactamos?">
-        </div>
-        <div>
-          <label for="deptos">Número de unidades (deptos o casas)</label>
-          <input id="deptos" type="number" placeholder="Ej. 40">
-        </div>
-        <div>
-          <label for="mensaje">Mensaje (opcional)</label>
-          <textarea id="mensaje" placeholder="Cuéntanos sobre tu condominio o fraccionamiento"></textarea>
-        </div>
-        <button type="submit">Solicitar cotización</button>
-      </form>
-    </div>
-  </div>
-</section>
-
-<section class="blog" id="blog">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Del blog</h2>
-      <p>Seguridad residencial y administración de condominios.</p>
-    </div>
-    <div class="blog-grid">
-      <article class="post">
-        <div class="cat">Seguridad</div>
-        <h3>Qué hacer si la caseta retiene identificaciones</h3>
-        <p>Riesgos y alternativas más simples para controlar el acceso sin quedarte con documentos de terceros.</p>
-        <button class="post-toggle" onclick="const box=this.parentElement.querySelector('.post-more'); box.classList.toggle('open'); this.textContent = box.classList.contains('open') ? '−' : '+';" aria-expanded="false">+</button>
-        <div class="post-more">
-          <h4>¿Qué puede salir mal?</h4>
-          <p>Retener una identificación oficial (INE, licencia, pasaporte) coloca al condominio en una posición legal incómoda: la administración se convierte, sin quererlo, en depositaria de un documento oficial ajeno. Si el documento se pierde, se daña o se confunde con el de otro visitante, la responsabilidad recae sobre quien lo retuvo. Además, una identificación retenida no prueba nada por sí sola: no confirma que quien la entregó sea efectivamente quien dice ser, ni que esté autorizado por el residente correcto.</p>
-          <h4>El problema de fondo</h4>
-          <p>La retención de identificaciones intenta resolver un problema de confianza (¿esta persona está autorizada?) con una herramienta que no lo resuelve: un documento no dice si alguien fue invitado. Solo el residente sabe a quién espera, y cuándo.</p>
-          <h4>Una alternativa más simple</h4>
-          <p>La autorización debería originarse en quien tiene la información real: el residente. Cuando genera un pase digital con nombre, domicilio y vigencia antes de que la visita llegue, la caseta ya no necesita "confiar" en un documento físico — solo verificar que el pase es auténtico y está vigente. La identidad se coteja visualmente, sin retener nada.</p>
-          <h4>Qué buscar en un sistema de control de acceso</h4>
-          <p>Prioriza tres cosas: que la autorización nazca del residente y no de la caseta, que el sistema funcione aunque no haya internet (las casetas suelen tener mala señal), y que quede un registro auditable de quién entró, cuándo y autorizado por quién. Modernizar el acceso no significa agregar fricción: significa mover la decisión al momento correcto, antes de que la visita llegue.</p>
-        </div>
-      </article>
-
-      <article class="post">
-        <div class="cat">Diseño de interiores</div>
-        <h3>Cómo un buen lobby cambia la percepción de seguridad</h3>
-        <p>Luz, materiales y recorrido: lo que un residente siente al cruzar la entrada, antes de llegar a su puerta.</p>
-        <button class="post-toggle" onclick="const box=this.parentElement.querySelector('.post-more'); box.classList.toggle('open'); this.textContent = box.classList.contains('open') ? '−' : '+';" aria-expanded="false">+</button>
-        <div class="post-more">
-          <h4>El efecto de la primera impresión</h4>
-          <p>Un vestíbulo bien iluminado, con materiales cálidos y un recorrido claro desde la calle hasta los elevadores, comunica orden. Un residente que cruza un espacio limpio y bien pensado, con señalización clara de hacia dónde ir, siente que el edificio está cuidado — y un edificio que se percibe cuidado se percibe también más seguro, incluso antes de que exista evidencia objetiva de ello.</p>
-          <h4>Luz como herramienta de seguridad, no solo de estética</h4>
-          <p>La iluminación pareja, sin zonas de sombra cerca de accesos o pasillos, reduce puntos ciegos reales y también la sensación de vulnerabilidad. Conviene evitar contrastes extremos entre zonas muy iluminadas y zonas oscuras: el ojo tarda en adaptarse, y ese instante de ceguera parcial es justo lo que se busca evitar en un punto de acceso.</p>
-          <h4>El recorrido cuenta una historia</h4>
-          <p>Cuando el trayecto desde la caseta hasta la puerta del residente es legible, sin desvíos confusos y con vigilancia visible pero no invasiva, el visitante entiende que está siendo observado sin sentirse tratado como sospechoso. Ese balance es difícil de lograr solo con cámaras; se logra con diseño.</p>
-          <h4>Tecnología que no interrumpe la experiencia</h4>
-          <p>Un control de acceso digital bien integrado no debería sentirse como una barrera adicional en ese recorrido. Un pase que se valida en segundos, sin formularios ni documentos que entregar, mantiene la fluidez del espacio: la seguridad se vuelve invisible, en el buen sentido. Un buen lobby y un buen sistema de acceso persiguen lo mismo: que quien cruza la entrada sienta que el edificio sabe lo que hace.</p>
-        </div>
-      </article>
-
-      <article class="post">
-        <div class="cat">Estilo de vida residencial</div>
-        <h3>Vivir en condominio: lo que nadie te cuenta al mudarte</h3>
-        <p>De las reglas del comité a las visitas de fin de semana — la vida real dentro de un condominio o fraccionamiento.</p>
-        <button class="post-toggle" onclick="const box=this.parentElement.querySelector('.post-more'); box.classList.toggle('open'); this.textContent = box.classList.contains('open') ? '−' : '+';" aria-expanded="false">+</button>
-        <div class="post-more">
-          <h4>El reglamento es más presente de lo que crees</h4>
-          <p>Cada condominio tiene su propio reglamento interno: horarios de ruido, uso de áreas comunes, reglas para mascotas y, sí, también reglas para recibir visitas. La convivencia funciona mejor cuando todos entienden y respetan esas reglas, no solo cuando existen en un documento que nadie leyó.</p>
-          <h4>Las visitas son más frecuentes de lo que imaginas</h4>
-          <p>Entre repartidores, familiares, servicio de limpieza, mantenimiento y amigos, un hogar promedio recibe más visitas de las que uno esperaría antes de vivir en comunidad. Cada una de esas visitas pasa, en algún momento, por la caseta o la entrada principal: el punto donde la experiencia de vivir en condominio se siente más, para bien o para mal.</p>
-          <h4>El comité de vecinos: la política de tu edificio</h4>
-          <p>Cada condominio tiene, formal o informalmente, un grupo de vecinos que decide sobre gastos comunes, mejoras y reglas. Participar en esas decisiones, aunque sea ocasionalmente, cambia la experiencia de vivir ahí: de sentir que las reglas se imponen, a sentir que ayudaste a definirlas.</p>
-          <h4>La seguridad es responsabilidad compartida</h4>
-          <p>Ningún sistema de vigilancia reemplaza el hábito simple de no dejar la puerta abierta o de no compartir el código de acceso con quien no lo necesita. La tecnología ayuda — un pase que solo funciona para la visita y el horario correctos quita mucha carga mental — pero la convivencia sigue dependiendo de que cada residente haga su parte.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<footer id="demo">
-  <div class="wrap foot-cta">
-    <h2>Empecemos con tu condominio</h2>
-    <p>Agenda una demo de 15 minutos y te mostramos el flujo completo, de residente a caseta.</p>
-    <div class="hero-ctas">
-      <a href="#" class="btn btn-primary">Solicitar demo</a>
-    </div>
-    <div class="foot-bottom wrap" style="padding:0;">
-      <span>© 2026 Kora Access. Control de acceso para condominios.</span>
-      <span>CDMX · Estado de México</span>
-    </div>
-  </div>
-</footer>
-
-<a href="https://wa.me/5215500000000?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20control%20de%20acceso%20QR" class="wa-float" aria-label="Escríbenos por WhatsApp">
-  <svg viewBox="0 0 448 512" width="26" height="26" fill="#fff" aria-hidden="true">
-    <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-  </svg>
-</a>
-
-<script>
-  const heroVideo = document.querySelector('.hero-video');
-  if (heroVideo) {
-    heroVideo.play().catch(() => {
-      // Autoplay bloqueado por el navegador/entorno — el poster se queda visible.
-    });
-  }
+</main>
+<footer class="ancho pie"><span class="marca"><svg viewBox="8 6 48 53" aria-hidden="true"><path class="l1" d="M8 27.6a6 6 0 0 1 2.2-4.6L28.2 8.1a6 6 0 0 1 7.6 0L53.8 23a6 6 0 0 1 2.2 4.6V53a6 6 0 0 1-6 6h-7V37a11 11 0 0 0-22 0v22h-7a6 6 0 0 1-6-6Z"/><path class="l2" d="M21 37a11 11 0 0 1 8.7-10.76c1.3-.28 2.3.76 2.3 2V57a2 2 0 0 1-2 2h-9Z"/></svg>kora</span><p>© 2026 Kora. Control de acceso para condominios y fraccionamientos.</p><p><a href="https://kora-app-drab.vercel.app/privacidad">Aviso de privacidad</a><a href="https://kora-app-drab.vercel.app">Entrar</a></p></footer>
+<script>// Pon aqui el WhatsApp de ventas, con lada de pais y sin signos: "5215512345678". Vacio = no se muestra el boton.
+const WHATSAPP = "";
+const $ = (s) => document.querySelector(s); document.documentElement.classList.add("js");
+const io = new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("ya"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -8% 0px" }); document.querySelectorAll(".ve").forEach((x) => io.observe(x));
+// El video solo se descarga en pantallas grandes, y se detiene cuando no se ve.
+const v = $(".hero video"); if (v && matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)").matches && !navigator.connection?.saveData) { v.src = v.dataset.src; v.addEventListener("playing", () => v.classList.add("lista"), { once: true }); new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v); }
+const PLANES = [[20, 999, "Hasta 20 casas"], [50, 1290, "De 21 a 50 casas"], [100, 1690, "De 51 a 100 casas"], [200, 2490, "De 101 a 200 casas"]], pesos = (n) => "$" + Math.round(n).toLocaleString("es-MX"), r = $("#casas");
+const pinta = () => { const n = +r.value, anual = $("[name=pago]:checked").value === "a", p = PLANES.find(([h]) => n <= h); r.style.setProperty("--v", ((n - r.min) / (r.max - r.min)) * 100 + "%"); $("#n").textContent = p ? n : "200+"; r.setAttribute("aria-valuetext", p ? n + " casas" : "Más de 200 casas");
+  document.querySelectorAll("tr[data-h]").forEach((t) => t.classList.toggle("es", !!p && +t.dataset.h === p[0])); $("#act").textContent = anual ? "Activación incluida" : "Activación única de $1,500";
+  $("#plan").textContent = p ? p[2] : "Más de 200 casas"; $("#total").textContent = p ? pesos(anual ? p[1] * 10 : p[1]) : "A tu medida"; $(".num").style.fontSize = p ? "" : "46px"; $("#cada").textContent = p ? (anual ? "al año, más IVA" : "al mes, más IVA") : "te lo cotizamos"; $("#porcasa").textContent = p ? pesos((anual ? (p[1] * 10) / 12 : p[1]) / n) + " por casa al mes" : ""; };
+r.addEventListener("input", pinta); document.querySelectorAll("[name=pago]").forEach((x) => x.addEventListener("change", pinta)); pinta();
+$("#forma").addEventListener("submit", (e) => { e.preventDefault(); const f = new FormData(e.target), t = `Hola, soy ${f.get("nombre")}. Quiero conocer Kora para ${f.get("fracc")}, con ${f.get("casas")} casas. ${f.get("msj")}`.trim(); if (!WHATSAPP) { $("#aviso").textContent = "Estamos por abrir. Muy pronto vas a poder escribirnos desde aquí."; return; } open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`, "_blank", "noopener"); });
+if (WHATSAPP) document.body.insertAdjacentHTML("beforeend", `<a class="wa" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero conocer Kora.")}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-3.8-1L4 20z"/></svg></a>`);
 </script>
-
 </body>
 </html>
