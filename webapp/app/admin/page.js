@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import useSesion, { Espera, clave, salir, useToast } from "../../components/useSesion";
+import { useState } from "react";
+import useQuieto, { cerrar } from "../../components/useQuieto";
+import useSesion, { Espera, clave, useToast } from "../../components/useSesion";
 import { supabase, rpc, errorText } from "../../lib/supabase";
 import ClaveNueva from "../../components/ClaveNueva";
 import Icon, { Brand } from "../../components/Icon";
@@ -9,22 +10,18 @@ import Casas from "../../components/admin/Casas";
 import Historial from "../../components/admin/Historial";
 import Caseta from "../../components/admin/Caseta";
 
-const TABS = [["resumen", "barras", "Resumen"], ["casas", "casa", "Casas"], ["historial", "reloj", "Historial"], ["caseta", "escudo", "Caseta"], ["ajustes", "ajustes", "Ajustes"]], QUIETO = 20 * 60000;
+const TABS = [["resumen", "barras", "Resumen"], ["casas", "casa", "Casas"], ["historial", "reloj", "Historial"], ["caseta", "escudo", "Caseta"], ["ajustes", "ajustes", "Ajustes"]];
 export default function Admin() {
   const s = useSesion("admin"), [tab, setTab] = useState("resumen"), [toast, setToast] = useToast();
-  // El panel tiene datos de todos: se cierra tras 20 minutos sin uso.
-  useEffect(() => { let u = Date.now(); try { const g = +localStorage.getItem("kora-admin-uso"); if (g && u - g > QUIETO) { localStorage.removeItem("kora-admin-uso"); salir(); return; } } catch {}
-    const toca = () => { if (Date.now() - u > 3000) { u = Date.now(); localStorage.setItem("kora-admin-uso", u); } }; localStorage.setItem("kora-admin-uso", u);
-    const mira = () => { if (Date.now() - Math.max(u, +localStorage.getItem("kora-admin-uso") || 0) > QUIETO) { localStorage.removeItem("kora-admin-uso"); salir(); } }, t = setInterval(mira, 15000), ev = ["pointerdown", "keydown", "scroll", "touchstart"]; ev.forEach((e) => addEventListener(e, toca, { passive: true, capture: true })); document.addEventListener("visibilitychange", mira);
-    return () => { clearInterval(t); document.removeEventListener("visibilitychange", mira); ev.forEach((e) => removeEventListener(e, toca, { capture: true })); }; }, []);
+  useQuieto();
   if (!s.yo) return <Espera error={s.error} carga={s.carga} />;
   const fracc = s.yo.fracc, ir = (k) => { setTab(k); scrollTo(0, 0); }, nav = TABS.map(([k, i, t]) => <button key={k} aria-current={tab === k ? "page" : undefined} onClick={() => ir(k)}><Icon n={i} />{t}</button>);
   return <div className="admin"><aside className="lado"><Brand chica /><nav aria-label="Secciones">{nav}</nav><div className="fin"><small>{fracc.nombre}</small><button className="link" onClick={salirAdmin}>Salir</button></div></aside>
-    <main className="lienzo" key={fracc.id}>
+    <main className="lienzo" key={fracc.id}>{!fracc.activo && <p className="note aviso" role="status"><b>El servicio está en pausa.</b> Nadie puede crear pases nuevos. Los ya enviados y la caseta siguen funcionando. Escribe a Kora para reactivarlo.</p>}
       {tab === "resumen" && <Resumen fracc={fracc} ir={ir} />}{tab === "casas" && <Casas fracc={fracc} aviso={setToast} />}{tab === "historial" && <Historial fracc={fracc} />}{tab === "caseta" && <Caseta fracc={fracc} aviso={setToast} />}{tab === "ajustes" && <Ajustes s={s} aviso={setToast} />}
     </main><div className="dock"><nav className="tabs" aria-label="Secciones">{nav}</nav></div>{toast && <p className="toast" role="status"><Icon n="check" />{toast}</p>}</div>;
 }
-const salirAdmin = () => { localStorage.removeItem("kora-admin-uso"); salir(); };
+const salirAdmin = cerrar;
 
 function Ajustes({ s, aviso }) {
   const { yo, lista, elegir, carga } = s, f = yo.fracc, [nombre, setNombre] = useState(f.nombre), [manual, setManual] = useState(f.registro_manual), [error, setError] = useState(""), [actual, setActual] = useState(""), [nueva, setNueva] = useState(""), [mal, setMal] = useState("");

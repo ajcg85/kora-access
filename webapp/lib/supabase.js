@@ -13,6 +13,8 @@ const TEXTOS = {
   KA002: "Llegaste al límite de pases de hoy. Intenta mañana.",
   KA003: "Revisa los datos: falta algo o no es válido.",
   KA004: "Ya no tienes acceso a esta sección.",
+  KA006: "El servicio de tu fraccionamiento está en pausa. Los pases que ya enviaste siguen funcionando.",
+  KA007: "Ese usuario ya existe. Elige otro.",
   23505: "Ya existe una con ese nombre.",
   KA005: "Ya existe una casa con ese nombre.",
 };

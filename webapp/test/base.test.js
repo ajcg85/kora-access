@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import http from "node:http";
 import { enZona, partes, vigencia, lineas, listaDias, masDias, horaMin } from "../lib/tiempo.js";
-import { leer, revisar } from "../lib/pase.js"; import { celularMal, leerLista, csv } from "../lib/lista.js"; import { fuerte, pinFacil, pinHash } from "../lib/clave.js";
+import { leer, revisar } from "../lib/pase.js"; import { deLista, ingreso, situacion, usuarioDe } from "../lib/precio.js"; import { celularMal, leerLista, csv } from "../lib/lista.js"; import { fuerte, pinFacil, pinHash } from "../lib/clave.js";
 import { handler, fuerte as fuerteSrv } from "../supabase/functions/kora/index.ts";
 const Z = "America/Mexico_City", F = "0f1e2d3c-0000-4000-8000-000000000000", ID = "11111111-2222-4333-8444-555555555555";
 
@@ -48,6 +48,11 @@ test("lista de Excel", () => {
   assert.deepEqual(leerLista("casa 1,Ana,\nCasa 2,Eva,\nCASA 2,Leo,", ["Casa 1"]).map((x) => x.mal), ["ya existe", null, "ya existe"]);
   assert.ok(celularMal("55123") && !celularMal("") && !celularMal("+52 55 1234 5678") && !celularMal("55-1234-5678"));
   assert.equal(leerLista("Casa 1,Ana,5512345678").length, 1); assert.ok(csv([["=1+1"]]).includes(`"'=1+1"`));
+});
+test("precios y pruebas", () => {
+  assert.deepEqual([1, 20, 21, 50, 51, 100, 101, 200, 201].map(deLista), [999, 999, 1290, 1290, 1690, 1690, 2490, 2490, null]);
+  assert.equal(ingreso({ casas: 40, precio: null, paga: true, activo: true, anual: false }), 1290); assert.equal(ingreso({ casas: 12, precio: null, paga: true, activo: true, anual: true }), 832.5); assert.equal(ingreso({ casas: 40, precio: 900, paga: true, activo: true }), 900); assert.equal(ingreso({ casas: 40, paga: true, activo: false }), 0); assert.equal(ingreso({ casas: 40, paga: false, activo: true }), 0);
+  assert.deepEqual(situacion({ activo: true, prueba_hasta: "2026-12-31" }, "2026-12-29"), ["Prueba, 2 días", "aviso", 2]); assert.equal(situacion({ activo: true, prueba_hasta: "2026-12-28" }, "2026-12-29")[0], "Prueba vencida"); assert.equal(usuarioDe("Fraccionamiento Peñas de la Ñoña"), "admin-penas-nona");
 });
 test("claves y PIN", async () => {
   for (const p of ["abcdefg1", "abc1", "Abcdefghi1", "abcdefghi1"]) for (const r of ["residente", "admin"]) assert.equal(fuerte(p, r), fuerteSrv(p, r), p + r);

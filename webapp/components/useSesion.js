@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase, rpc, errorText } from "../lib/supabase";
 
-export const RUTA = { residente: "/residente", seguridad: "/seguridad", admin: "/admin" };
+export const RUTA = { residente: "/residente", seguridad: "/seguridad", admin: "/admin", kora: "/kora" };
 const guarda = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 export const clave = (m) => `${m.rol}:${m.fracc.id}:${m.casa?.id || ""}`;

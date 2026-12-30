@@ -84,6 +84,8 @@ select pg_temp.soy('resA'); select pg_temp.igual((select count(*) from public.pa
 select pg_temp.soy('adminA'); select public.soltar_casa(pg_temp.id('cA1'), true);
 select pg_temp.igual((select count(*) from public.pases where cancelado_at is null), 0::bigint, 'baja cancela pases');
 select pg_temp.falla(format('select public.guardar_casa(%L, null, '' casa 2 '', '''', null)', pg_temp.id('fA')), 'KA005');
+-- Panel de Kora: solo el equipo
+do $$ declare f text; begin foreach f in array array['adminA','resB','nadie'] loop perform pg_temp.soy(f); perform pg_temp.falla('select public.kora_lista()', 'KA004'); perform pg_temp.falla('select public.kora_crea(''{}'')', 'KA004'); perform pg_temp.falla(format('select public.kora_enciende(%L, false)', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla(format('select public.kora_invita(%L)', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla(format('select public.kora_guarda(%L, ''{}'')', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla('select private.invitar_kora(''yo'')', '42501'); end loop; end $$;
 -- Visita sin cuenta
 reset role; set local role anon; select set_config('request.jwt.claims', '{}', true);
 select pg_temp.falla('select public.ver_pase(''x'')', '42501');

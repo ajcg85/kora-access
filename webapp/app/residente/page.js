@@ -35,6 +35,7 @@ export default function Residente() {
   if (!yo || !d || d.casa !== casa) return <Espera error={s.error || error} carga={() => { s.carga(); carga(); }} />;
 
   const z = yo.fracc.zona, vivos = d.pases.filter((p) => ["Vigente", "Programado"].includes(estado(p)[0]) && p.codigo).sort((a, b) => Date.parse(a.desde) - Date.parse(b.desde)), viejos = d.pases.filter((p) => !vivos.includes(p) && p.codigo);
+  const puede = yo.casa.activo && yo.fracc.activo;
   const entro = (id) => d.accesos.find((a) => a.pase_id === id && a.resultado === "entrada");
   const Fila = ({ p }) => { const [t, c] = estado(p), e = entro(p.id); return <li><button className="row" onClick={() => setVer(p)}><span className={c === "ok" ? "ico" : "ico off"}><Icon n={ICONO[p.tipo]} /></span><span className="grow"><b>{p.nombre}</b><small>{e ? `Entró ${dia(e.ocurrio_at, z)} a las ${hora(e.ocurrio_at, z)}` : mayus(vigencia(p, z))}</small></span><span className={"pill " + (e && c === "ok" ? "ok" : c)}>{e && c === "ok" ? "Ya entró" : t}</span></button></li>; };
   const listo = (p) => { setNuevo(null); setVer({ ...p, recien: true }); carga(); };
@@ -43,11 +44,11 @@ export default function Residente() {
     <div className="hola"><p>{yo.fracc.nombre}</p><h1>{yo.casa.nombre}</h1></div>
     {error && <p className="note bad" role="alert">{error}</p>}
     {tab === "pases" && <>
-      {!yo.casa.activo ? <p className="note aviso" role="status"><b>La creación de pases está en pausa.</b> Habla con tu administración. Los pases que ya enviaste siguen funcionando.</p> : <section className="sec"><h2>¿Quién viene?</h2><div className="crear">
+      {!puede ? <p className="note aviso" role="status"><b>La creación de pases está en pausa.</b> Habla con tu administración. Los pases que ya enviaste siguen funcionando.</p> : <section className="sec"><h2>¿Quién viene?</h2><div className="crear">
         <button onClick={() => setNuevo({ tipo: "visita" })}><Icon n="persona" /><span>Visita<small>Familia y amigos</small></span></button>
         <button onClick={() => setNuevo({ tipo: "proveedor" })}><Icon n="caja" /><span>Proveedor<small>Entregas y servicios</small></span></button>
         <button onClick={() => setNuevo({ tipo: "personal" })}><Icon n="repetir" /><span>Personal de casa<small>Limpieza, jardín. Dura una semana.</small></span></button></div></section>}
-      {yo.casa.activo && d.frec.length > 0 && <section className="sec"><h2>Frecuentes</h2><div className="frec">{d.frec.map((x) => <button key={x.id} onClick={() => setNuevo({ tipo: x.tipo, base: x })}><Icon n={ICONO[x.tipo]} /><span>{x.nombre}</span></button>)}</div></section>}
+      {puede && d.frec.length > 0 && <section className="sec"><h2>Frecuentes</h2><div className="frec">{d.frec.map((x) => <button key={x.id} onClick={() => setNuevo({ tipo: x.tipo, base: x })}><Icon n={ICONO[x.tipo]} /><span>{x.nombre}</span></button>)}</div></section>}
       <section className="sec"><h2>Pases activos</h2>{vivos.length ? <ul className="card rows">{vivos.map((p) => <Fila key={p.id} p={p} />)}</ul> : <p className="card vacio">Aquí verás los pases que crees.</p>}</section>
     </>}
     {tab === "historial" && <><section className="sec"><h2>Entradas a tu casa</h2><p className="hint" style={{ margin: "-8px 4px 0" }}>Últimos 30 días</p>{d.accesos.length ? <ul className="card rows">{d.accesos.map((a) => <li key={a.id} className="row"><span className={a.resultado === "rechazado" ? "ico mal" : a.resultado === "salida" ? "ico off" : "ico"}><Icon n={a.resultado === "rechazado" ? "close" : a.resultado === "salida" ? "salir" : "check"} /></span><span className="grow"><b>{a.nombre || "Sin nombre"}</b><small>{a.resultado === "entrada" ? "Entró" : a.resultado === "salida" ? "Salió" : (MOTIVOS[a.motivo] || MOTIVOS.guardia)[1]} · {dia(a.ocurrio_at, z)} {hora(a.ocurrio_at, z)}</small></span></li>)}</ul> : <p className="card vacio">Todavía no hay entradas.</p>}</section>
@@ -65,7 +66,7 @@ function VerPase({ p, yo, entrada, onClose, onOtra, onCancelado }) {
   const cancelar = async () => { setOcupado(true); try { await rpc("cancelar_pase", { p_id: p.id }); onCancelado(); } catch (e) { setError(errorText(e)); setOcupado(false); } };
   return <Sheet title={p.recien ? "Pase listo" : TIPO[p.tipo]} onClose={onClose}><div className="pase">
     <Boleto p={p} fracc={yo.fracc.nombre} casa={yo.casa.nombre} zona={z} vivo={vivo} />
-    {!vivo && <><p className="note">Este pase está {t === "Cancelado" ? "cancelado" : "terminado"}.</p>{yo.casa.activo && <button className="btn primary" onClick={onOtra}>Crear otro igual</button>}</>}
+    {!vivo && <><p className="note">Este pase está {t === "Cancelado" ? "cancelado" : "terminado"}.</p>{yo.casa.activo && yo.fracc.activo && <button className="btn primary" onClick={onOtra}>Crear otro igual</button>}</>}
     {(entrada || p.placas) && <dl className="card facts" style={{ padding: "6px 20px" }}>{p.placas && <div><dt>Placas</dt><dd>{p.placas}</dd></div>}{entrada && <div><dt>Entrada</dt><dd>{mayus(dia(entrada.ocurrio_at, z))}, {hora(entrada.ocurrio_at, z)}</dd></div>}</dl>}
     {error && <p className="note bad" role="alert">{error}</p>}
     {vivo && (seguro ? <div className="stack"><p>La caseta ya no aceptará este pase, aunque la visita tenga la imagen. Avísale tú. ¿Lo cancelas?</p><button className="btn solid-danger" disabled={ocupado} onClick={cancelar}>Sí, cancelar pase</button><button className="btn" onClick={() => setSeguro(false)}>No, dejarlo</button></div> : <button className="link down" style={{ justifySelf: "center" }} onClick={() => setSeguro(true)}>Cancelar pase</button>)}

@@ -7,6 +7,7 @@ Control de acceso por QR para fraccionamientos y condominios. Una sola entrada (
 | `/residente` | Una cuenta por casa. Crea pases y los manda por WhatsApp |
 | `/seguridad` | La caseta. Escanea, funciona sin internet |
 | `/admin` | La administración. Casas, historial, guardias, resumen |
+| `/kora` | Tú y tu socio. Alta de fraccionamientos, plan, enlaces y pausa. No muestra residentes ni visitas |
 | `/caseta#…` | Enlace de un solo uso (24 h) que conecta el dispositivo de la caseta, sin contraseña ni panel de administración |
 | `/activar#…` | Enlace de un solo uso para crear contraseña |
 
@@ -31,8 +32,8 @@ npm run dev         # necesita .env.local, ver .env.example
 Las capturas quedan en `test/e2e/salida`. Nada se publica si `test:todo` marca una falla. Necesita Postgres 16, ffmpeg y Playwright.
 
 ## Alta de un fraccionamiento
-En el editor SQL de Supabase:
+En `/kora`, botón "Nuevo". Para sumar a alguien al equipo de Kora, en el editor SQL de Supabase:
 ```sql
-select codigo from private.nuevo_fraccionamiento('Nombre', 'usuario-admin');
+select private.invitar_kora('nombre');
 ```
-El administrador entra a `/activar#codigo` (vence en 7 días) y crea su contraseña.
+Esa persona entra a `/activar#codigo` (vence en 7 días) y crea su contraseña. Es la cuenta más delicada: dásela solo a los socios.

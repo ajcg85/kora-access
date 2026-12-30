@@ -14,12 +14,12 @@ export default function Activar() {
     try {
       const { usuario } = await servidor({ accion: "activar", token, password: clave });
       const { error: x } = await supabase.auth.signInWithPassword({ email: correo(usuario), password: clave });
-      location.replace(x ? "/" : inv.rol === "admin" ? "/admin" : "/residente");
+      location.replace(x ? "/" : inv.rol === "kora" ? "/kora" : inv.rol === "admin" ? "/admin" : "/residente");
     } catch (x) { setError(errorText(x)); setOcupado(false); }
   };
   const tel = inv && /^\d{10}$/.test(inv.usuario) ? inv.usuario.replace(/(\d{2})(\d{4})(\d{4})/, "$1 $2 $3") : inv?.usuario;
   return <main className="auth"><Marca className="fondo" a="#fff" b="#fff" />
-    <div className="say"><Brand /><h1>{inv ? `Te damos la bienvenida a ${inv.fracc}.` : "Activa tu cuenta."}</h1>{inv && <p>{inv.rol === "admin" ? "Desde aquí vas a administrar los accesos." : `Vas a poder crear pases para las visitas de ${inv.casa}.`}</p>}</div>
+    <div className="say"><Brand /><h1>{inv ? `Te damos la bienvenida a ${inv.fracc}.` : "Activa tu cuenta."}</h1>{inv && <p>{inv.rol === "kora" ? "Desde aquí vas a dar de alta a tus fraccionamientos." : inv.rol === "admin" ? "Desde aquí vas a administrar los accesos." : `Vas a poder crear pases para las visitas de ${inv.casa}.`}</p>}</div>
     {muerto ? <div className="card stack"><h2>No pudimos abrir el enlace</h2><p>{muerto}</p><button className="btn" onClick={busca}>Reintentar</button><Link className="btn primary" href="/">Ir a la entrada</Link></div>
       : !inv ? <div className="card center" style={{ minHeight: 300 }}><div className="spin" /><p className="hint" role="status">Revisando tu enlace…</p></div>
       : <form className="card" onSubmit={enviar}><h2>{inv.ajena ? "Ya tienes cuenta" : inv.existe ? "Cambia tu contraseña" : "Crea tu contraseña"}</h2>
