@@ -15,6 +15,7 @@ const TEXTOS = {
   KA004: "Ya no tienes acceso a esta sección.",
   KA006: "El servicio de tu fraccionamiento está en pausa. Los pases que ya enviaste siguen funcionando.",
   KA007: "Ese usuario ya existe. Elige otro.",
+  KA008: "Debe quedar al menos un dueño que ya haya entrado.",
   23505: "Ya existe una con ese nombre.",
   KA005: "Ya existe una casa con ese nombre.",
 };

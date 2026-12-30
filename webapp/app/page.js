@@ -5,7 +5,7 @@ import { supabase, correo, errorText, rpc } from "../lib/supabase";
 import Icon, { Brand, Marca } from "../components/Icon";
 import { RUTA, recuerda, salir } from "../components/useSesion";
 
-const NOMBRE = { residente: "Residente", seguridad: "Caseta", admin: "Administración", kora: "Panel de Kora" };
+const NOMBRE = { residente: "Residente", seguridad: "Caseta", admin: "Administración", kora: "Kora Central" };
 export default function Entrada() {
   const [estado, setEstado] = useState("cargando"), [opciones, setOpciones] = useState([]), [msg, setMsg] = useState(""), [ocupado, setOcupado] = useState(false), [ver, setVer] = useState(false);
   const ir = (m) => { recuerda(m); location.replace(RUTA[m.rol]); };
