@@ -7,7 +7,7 @@ import { Brand, Marca } from "../../components/Icon";
 
 export default function Activar() {
   const [inv, setInv] = useState(null), [token, setToken] = useState(""), [clave, setClave] = useState(""), [error, setError] = useState(""), [ocupado, setOcupado] = useState(false), [muerto, setMuerto] = useState("");
-  const busca = () => { const t = location.hash.slice(1); setToken(t); setMuerto(""); servidor({ accion: "invitacion", token: t }).then(setInv).catch((e) => setMuerto(errorText(e))); };
+  const busca = () => { const t = location.hash.slice(1); setToken(t); setMuerto(""); servidor({ accion: "invitacion", token: t }).then((x) => (x.rol === "seguridad" ? location.replace("/caseta#" + t) : setInv(x))).catch((e) => setMuerto(errorText(e))); };
   useEffect(busca, []);
   const enviar = async (e) => {
     e.preventDefault(); setOcupado(true); setError("");

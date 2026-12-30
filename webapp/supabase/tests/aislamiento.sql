@@ -69,7 +69,9 @@ select pg_temp.igual((select count(*) from public.accesos), 2::bigint, 'repetido
 select pg_temp.igual((select casa_id from public.accesos where resultado = 'rechazado'), null::uuid, 'casa ajena se ignora');
 select pg_temp.igual((public.resumen(pg_temp.id('fA'), 7) ->> 'entradas')::int, 1, 'resumen');
 select pg_temp.igual(jsonb_array_length(public.resumen(pg_temp.id('fA'), 7) -> 'por_dia'), 7, 'siete dias');
-select public.cerrar_caseta(pg_temp.id('fA'));
+select pg_temp.igual(length(public.invitar_caseta(pg_temp.id('fA'))), 28, 'enlace de caseta'); select pg_temp.falla(format('select public.invitar_caseta(%L)', pg_temp.id('fB')), 'KA004'); select pg_temp.falla('select public.srv_enlace_caseta(''x'', false)', '42501');
+select pg_temp.soy('resA'); select pg_temp.falla(format('select public.invitar_caseta(%L)', pg_temp.id('fA')), 'KA004'); select pg_temp.soy('gdA', 'sA'); select pg_temp.falla(format('select public.invitar_caseta(%L)', pg_temp.id('fA')), 'KA004'); select pg_temp.soy('adminA');
+select public.cerrar_caseta(pg_temp.id('fA')); reset role; select pg_temp.igual((select count(*) from private.invitaciones where rol = 'seguridad'), 0::bigint, 'desconectar anula enlaces'); set local role authenticated;
 select pg_temp.soy('gdA', 'sA'); select pg_temp.falla('select public.caseta_datos()', 'KA004'); select pg_temp.igual(public.mi_sesion(), '[]'::jsonb, 'caseta desconectada');
 
 -- Apagado: no crea nuevos y los ya enviados siguen

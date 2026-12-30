@@ -7,6 +7,7 @@ Control de acceso por QR para fraccionamientos y condominios. Una sola entrada (
 | `/residente` | Una cuenta por casa. Crea pases y los manda por WhatsApp |
 | `/seguridad` | La caseta. Escanea, funciona sin internet |
 | `/admin` | La administración. Casas, historial, guardias, resumen |
+| `/caseta#…` | Enlace de un solo uso (24 h) que conecta el dispositivo de la caseta, sin contraseña ni panel de administración |
 | `/activar#…` | Enlace de un solo uso para crear contraseña |
 
 ## Reglas que no se rompen

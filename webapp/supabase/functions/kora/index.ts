@@ -55,6 +55,7 @@ export async function handler(req, env) {
       const i = typeof p.token === "string" ? await srv("srv_invitacion", { p_token: p.token }) : null;
       if (!i) throw new Falla("invitacion_vencida", 404);
       if (p.accion === "invitacion") return json({ rol: i.rol, usuario: i.usuario, fracc: i.fracc, casa: i.casa, residente: i.residente, existe: !!i.user_id, ajena: i.ajena });
+      if (i.rol === "seguridad") throw new Falla("accion");
       let id = i.user_id;
       if (i.ajena) { // la cuenta es de alguien que ya usa Kora: demuestra que es suya con su contrasena actual
         const s = await llama("/auth/v1/token?grant_type=password", { apikey: env.anon, "content-type": "application/json" }, { email: correo(i.usuario), password: String(p.password) }).catch(() => null);
@@ -65,6 +66,14 @@ export async function handler(req, env) {
       }
       await srv("srv_usa_invitacion", { p_token: p.token, p_user: id });
       return json({ usuario: i.usuario });
+    }
+    if (p.accion === "conecta") { // el dispositivo de la caseta entra con su enlace, sin contrasena
+      const c = typeof p.token === "string" ? await srv("srv_enlace_caseta", { p_token: p.token, p_usar: false }) : null;
+      if (!c) throw new Falla("invitacion_vencida", 404);
+      if (!c.correo) { const u = "caseta-" + c.fracc.slice(0, 6); await srv("srv_caseta", { p_fracc: c.fracc, p_user: await crea(u, "Aa1" + crypto.randomUUID()) }); c.correo = correo(u); }
+      const l = await llama("/auth/v1/admin/generate_link", servicio, { type: "magiclink", email: c.correo });
+      if (!(await srv("srv_enlace_caseta", { p_token: p.token, p_usar: true }))) throw new Falla("invitacion_vencida", 404);
+      return json({ hash: l.hashed_token });
     }
     if (p.accion === "caseta") {
       if (!(await yo("soy_admin", { p_fracc: p.fracc }))) throw new Falla("KA004", 403);
