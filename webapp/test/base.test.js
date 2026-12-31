@@ -50,8 +50,8 @@ test("lista de Excel", () => {
   assert.equal(leerLista("Casa 1,Ana,5512345678").length, 1); assert.ok(csv([["=1+1"]]).includes(`"'=1+1"`));
 });
 test("precios y pruebas", () => {
-  assert.deepEqual([0, 1, 20, 50, 100, 101, 499, 500].map(deLista), [null, 22, 440, 1100, 2200, 1717, 8483, 7500]);
-  assert.equal(ingreso({ casas: 40, precio: null, paga: true, activo: true, anual: false }), 880); assert.equal(ingreso({ casas: 12, precio: null, paga: true, activo: true, anual: true }), 220); assert.equal(ingreso({ casas: 40, precio: 900, paga: true, activo: true }), 900); assert.equal(ingreso({ casas: 40, paga: true, activo: false }), 0); assert.equal(ingreso({ casas: 40, paga: false, activo: true }), 0);
+  assert.deepEqual([0, 1, 20, 21, 45, 46, 50, 100, 101, 499, 500].map(deLista), [null, 999, 999, 999, 999, 1012, 1100, 2200, 1717, 8483, 7500]);
+  assert.equal(ingreso({ casas: 40, precio: null, paga: true, activo: true, anual: false }), 999); assert.equal(ingreso({ casas: 12, precio: null, paga: true, activo: true, anual: true }), 832.5); assert.equal(ingreso({ casas: 40, precio: 900, paga: true, activo: true }), 900); assert.equal(ingreso({ casas: 40, paga: true, activo: false }), 0); assert.equal(ingreso({ casas: 40, paga: false, activo: true }), 0);
   assert.deepEqual(situacion({ activo: true, prueba_hasta: "2026-12-31" }, "2026-12-29"), ["Prueba, 2 días", "aviso", 2]); assert.equal(situacion({ activo: true, prueba_hasta: "2026-12-28" }, "2026-12-29")[0], "Prueba vencida"); assert.equal(usuarioDe("Fraccionamiento Peñas de la Ñoña"), "admin-penas-nona");
 });
 test("claves y PIN", async () => {

@@ -1,6 +1,7 @@
 // Matriz maestra (30-dic-2026): precio por unidad al mes, mas IVA. La misma que el cotizador. Uso interno: la web solo muestra paquetes de 20, 50 y 100.
+export const INICIAL = 999; // mensualidad inicial: cubre las primeras 20 casas
 export const TARIFAS = [[500, 15], [101, 17], [1, 22]];
-export const deLista = (casas) => { const t = TARIFAS.find(([desde]) => casas >= desde); return t ? casas * t[1] : null; };
+export const deLista = (casas) => { const t = TARIFAS.find(([desde]) => casas >= desde); return t ? Math.max(INICIAL, casas * t[1]) : null; };
 export const mensual = (f) => f.precio ?? (f.casas ? deLista(f.casas) : null);
 export const ingreso = (f) => (f.paga && f.activo && !f.baja_at ? (mensual(f) || 0) * (f.anual ? 10 / 12 : 1) : 0);
 export const pesos = (n) => "$" + Math.round(n).toLocaleString("es-MX");
