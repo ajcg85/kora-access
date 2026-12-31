@@ -8,6 +8,7 @@ Control de acceso por QR para fraccionamientos y condominios. Una sola entrada (
 | `/seguridad` | La caseta. Escanea, funciona sin internet |
 | `/admin` | La administración. Casas, historial, guardias, resumen |
 | `/kora` | Kora Central: tú, tu socio y tu equipo. Alta, plan, enlaces, pausa, cambio de administrador, baja y equipo con permisos. No muestra residentes ni visitas |
+| `/guia` | Residentes, sin contraseña y sin enlaces desde fuera: cómo se usa y cómo ponerla en el celular. Va en el mensaje de invitación |
 | `/caseta#…` | Enlace de un solo uso (24 h) que conecta el dispositivo de la caseta, sin contraseña ni panel de administración |
 | `/activar#…` | Enlace de un solo uso para crear contraseña |
 
