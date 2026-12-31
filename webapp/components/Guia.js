@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Icon, { Brand, Marca } from "./Icon";
+import Icon, { Brand } from "./Icon";
 import { Seg } from "./NuevoPase";
 
 const PASOS = [["1-quien", "Elige quién viene", "Visita, proveedor o personal de casa.", "Pantalla de inicio con los botones Visita, Proveedor y Personal de casa"], ["2-datos", "Escribe su nombre y el horario", "El horario ya viene puesto. Cámbialo solo si hace falta.", "Formulario del pase con nombre, día y horario"], ["3-pase", "Toca Compartir pase", "Elige WhatsApp, busca a tu visita y envíalo.", "Pase listo con código y botón Compartir pase"], ["4-caseta", "Tu visita lo muestra al llegar", "La caseta lo lee y pasa. Tú ves a qué hora entró.", "Pantalla verde de la caseta: Puede pasar"]];
@@ -10,7 +10,7 @@ const DUDAS = [["¿Mi visita tiene que instalar algo?", "No. Recibe una imagen e
 const compartir = "M12 15V3.5M8 7l4-4 4 4M7 10.5H6a1 1 0 00-1 1V20a1 1 0 001 1h12a1 1 0 001-1v-8.5a1 1 0 00-1-1h-1", T = ({ d }) => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 const Puntos = ({ v }) => <svg className="i pts" viewBox="0 0 24 24" aria-hidden="true">{[5, 12, 19].map((n) => <circle key={n} cx={v ? 12 : n} cy={v ? n : 12} r="1.9" />)}</svg>;
 const Fila = ({ children, d, toca }) => <span className={"op" + (toca ? " toca" : "")}><span>{children}</span>{d && <T d={d} />}</span>;
-const Icono = () => <span className="app"><span><Marca a="#F4F2EC" b="#D9A566" /></span>Kora</span>;
+const Icono = () => <span className="app"><span><img src="/iconos/residente-192.png" alt="" width="100%" height="100%" /></span>Kora Casa</span>;
 const IPHONE = [
   ["Toca los tres puntos", "Están abajo a la derecha, en Safari.", <span className="barra" key="a"><span className="url">kora</span><b className="toca"><Puntos /></b></span>],
   ["Toca Compartir", <>Si ya ves este botón <T d={compartir} /> abajo en la pantalla, tócalo directo.</>, <span className="menu" key="b"><Fila d={compartir} toca>Compartir</Fila><i /><i /></span>],
@@ -37,7 +37,7 @@ export default function Guia() {
       <Seg nombre="tel" titulo="¿Qué teléfono tienes?" v={tel} set={setTel} op={[["iphone", "iPhone"], ["android", "Android"]]} />
       {tel === "android" && boton ? <button className="btn primary" onClick={instala}><Icon n="mas" />Poner Kora en mi celular</button> : <>{tel === "iphone" && otro && <p className="note aviso">Abre esta página en <b>Safari</b> para seguir estos pasos.</p>}
         <ol className="dib">{(tel === "iphone" ? IPHONE : ANDROID).map(([t, d, dib], i) => <li key={tel + i}><div className="dibujo" aria-hidden="true">{dib}</div><div><h3><span className="n">{i + 1}</span>{t}</h3><p>{d}</p></div></li>)}</ol></>}
-      <figure className="inicio"><div className="cel" role="img" aria-label="Pantalla de un celular con el ícono de Kora entre las demás apps"><div className="tel"><div className="apps">{[...Array(9)].map((_, i) => <i key={i} />)}<span className="k"><img src="/icono-192.png" alt="" width="50" height="50" />Kora</span><i /><i /></div><div className="fijas"><i /><i /><i /><i /></div></div></div><figcaption><h3>Así se va a ver en tu celular</h3><p>Busca este ícono y tócalo cada vez que quieras crear un pase.</p></figcaption></figure>
+      <figure className="inicio"><div className="cel" role="img" aria-label="Pantalla de un celular con el ícono de Kora entre las demás apps"><div className="tel"><div className="apps">{[...Array(9)].map((_, i) => <i key={i} />)}<span className="k"><img src="/iconos/residente-192.png" alt="" width="50" height="50" />Kora Casa</span><i /><i /></div><div className="fijas"><i /><i /><i /><i /></div></div></div><figcaption><h3>Así se va a ver en tu celular</h3><p>Busca este ícono y tócalo cada vez que quieras crear un pase.</p></figcaption></figure>
       <p className="note"><b>La primera vez te pide entrar.</b> Tu usuario es tu celular, a 10 dígitos, y la contraseña que creaste. Después abre directo.</p></section>}
     <section className="sec"><h2>Dudas comunes</h2><div className="card dudas">{DUDAS.map(([p, r]) => <details key={p}><summary>{p}<Icon n="mas" /></summary><p>{r}</p></details>)}</div></section>
     <Link className="btn primary" href="/">Entrar a Kora</Link>

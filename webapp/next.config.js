@@ -5,6 +5,10 @@ const csp = ["default-src 'self'", `script-src 'self' 'unsafe-inline' 'wasm-unsa
 
 export default {
   poweredByHeader: false,
+  // Cada enlace de prueba entra con su propio icono: /residente/entrar es la misma entrada que "/".
+  async rewrites() {
+    return { beforeFiles: Object.entries({ residente: "residente", caseta: "seguridad", admin: "admin", central: "kora" }).map(([sub, ruta]) => ({ source: "/", has: [{ type: "host", value: `kora-prueba-${sub}.vercel.app` }], destination: `/${ruta}/entrar` })) };
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: csp },

@@ -58,3 +58,9 @@ test("claves y PIN", async () => {
   for (const p of ["abcdefg1", "abc1", "Abcdefghi1", "abcdefghi1"]) for (const r of ["residente", "admin"]) assert.equal(fuerte(p, r), fuerteSrv(p, r), p + r);
   for (const x of ["1234", "0000", "1212", "1122", "2580", "1990", "2024"]) assert.ok(pinFacil(x), x); for (const x of ["4071", "8263", "9517", "5719"]) assert.ok(!pinFacil(x), x); assert.notEqual(await pinHash("4071", "a"), await pinHash("4071", "b")); assert.match(await pinHash("4071", "a"), /^[0-9a-f]{64}$/);
 });
+
+test("cada acceso se guarda con su nombre, su icono y su pantalla", async () => {
+  const { readFileSync, existsSync } = await import("node:fs"), raiz = new URL("../", import.meta.url);
+  const v = ["residente", "seguridad", "admin", "kora"].map((r) => { const m = JSON.parse(readFileSync(new URL(`public/iconos/${r}.webmanifest`, raiz))); assert.equal(m.start_url, "/" + r); m.icons.forEach((i) => assert.ok(existsSync(new URL("public" + i.src, raiz)))); assert.ok(existsSync(new URL(`app/${r}/apple-icon.png`, raiz))); return m.name; });
+  assert.deepEqual(v, ["Kora Casa", "Kora Caseta", "Kora Admin", "Kora Central"]);
+});
