@@ -3,10 +3,11 @@ begin;
 create temp table t (k text primary key, v uuid); grant select, insert on t to authenticated, anon;
 insert into t select k, gen_random_uuid() from unnest(array['adminA','adminB','resA','resA2','resB','gdA','sA','gdB','sB','nadie']) k;
 create function pg_temp.id(x text) returns uuid language sql as $$ select v from t where k = x $$;
-create function pg_temp.soy(x text, s text default null) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', (select v from t where k = x), 'session_id', (select v from t where k = s))::text, true) $$;
+create function pg_temp.soy(x text, s text default null) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', (select v from t where k = x), 'session_id', (select v from t where k = coalesce(s, case when x not like 'gd%' then x end)))::text, true) $$;
 create function pg_temp.falla(q text, cod text) returns void language plpgsql as $$ begin execute q; raise exception 'DEBIO FALLAR: %', q; exception when others then if sqlstate <> cod then raise exception 'esperaba % y fue % (%): %', cod, sqlstate, sqlerrm, q; end if; end $$;
 create function pg_temp.igual(a anyelement, b anyelement, m text) returns void language plpgsql as $$ begin if a is distinct from b then raise exception 'FALLA %: % <> %', m, a, b; end if; end $$;
 insert into auth.users (id, email) select v, k || '@x.invalid' from t where k not in ('sA','sB');
+insert into auth.sessions (id, user_id) select v, v from t where k not in ('sA','sB','gdA','gdB');
 insert into auth.sessions (id, user_id) values (pg_temp.id('sA'), pg_temp.id('gdA')), (pg_temp.id('sB'), pg_temp.id('gdB'));
 insert into t select 'fA', fracc from private.nuevo_fraccionamiento('Los Pinos', 'admina');
 insert into t select 'fB', fracc from private.nuevo_fraccionamiento('Las Palmas', 'adminb');
@@ -87,6 +88,12 @@ select pg_temp.falla(format('select public.guardar_casa(%L, null, '' casa 2 '', 
 -- Panel de Kora: solo el equipo
 do $$ declare f text; begin foreach f in array array['adminA','resB','nadie'] loop perform pg_temp.soy(f); perform pg_temp.falla('select public.kora_lista()', 'KA004'); perform pg_temp.falla('select public.kora_crea(''{}'')', 'KA004'); perform pg_temp.falla(format('select public.kora_enciende(%L, false)', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla(format('select public.kora_invita(%L)', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla(format('select public.kora_guarda(%L, ''{}'')', pg_temp.id('fA')), 'KA004'); perform pg_temp.falla('select private.invitar_kora(''yo'')', '42501'); end loop; end $$;
 -- Visita sin cuenta
+-- Sesion cerrada: la llave que quedo guardada en un telefono ya no abre nada
+select pg_temp.soy('adminA'); select pg_temp.igual(private.es_admin(pg_temp.id('fA')), true, 'sesion abierta');
+reset role; delete from auth.sessions where id in (pg_temp.id('adminA'), pg_temp.id('resB')); set local role authenticated;
+select pg_temp.igual(private.es_admin(pg_temp.id('fA')), false, 'admin con sesion cerrada'); select pg_temp.igual((select count(*) from public.casas), 0::bigint, 'casas con sesion cerrada'); select pg_temp.igual((select count(*) from public.accesos), 0::bigint, 'historial con sesion cerrada');
+select pg_temp.soy('resB'); select pg_temp.igual((select count(*) from public.pases), 0::bigint, 'residente con sesion cerrada');
+select pg_temp.soy('resA2', 'resA'); select pg_temp.igual((select count(*) from private.mis_casas()), 0::bigint, 'sesion de otra persona');
 reset role; set local role anon; select set_config('request.jwt.claims', '{}', true);
 select pg_temp.falla('select public.ver_pase(''x'')', '42501');
 select pg_temp.falla('select * from public.pases', '42501'); select pg_temp.falla('select public.mi_sesion()', '42501');

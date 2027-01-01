@@ -1,6 +1,6 @@
 // Lo unico que necesita la llave maestra: firmar pases y crear cuentas. Todo lo demas pasa por RLS.
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json" } });
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store" } });
 const hex = (s) => Uint8Array.from(s.replace(/-/g, "").match(/../g), (x) => parseInt(x, 16));
 const min = (d) => Math.floor(Date.parse(d) / 60000), BASE = Date.UTC(2026, 0, 1) / 60000;
 // Base 45: un QR la guarda mas apretada, con menos cuadros. El formato esta descrito en lib/pase.js
@@ -29,7 +29,7 @@ export async function handler(req, env) {
   const yo = (fn, body) => llama("/rest/v1/rpc/" + fn, { apikey: env.anon, authorization: auth, "content-type": "application/json" }, body);
   const correo = (u) => u + "@usuarios.kora.invalid";
   const crea = (usuario, password) => llama("/auth/v1/admin/users", servicio, { email: correo(usuario), password, email_confirm: true }).then((u) => u.id);
-  const cambia = (id, password) => llama("/auth/v1/admin/users/" + id, servicio, { password }, "PUT");
+  const cambia = (id, password) => llama("/auth/v1/admin/users/" + id, servicio, { password, email_confirm: true }, "PUT");
 
   try {
     const p = await req.json();
